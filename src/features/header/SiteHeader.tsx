@@ -38,9 +38,11 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-6">
             <LiveTelemetry />
-            <CtaLink href="#booking" size="sm" className="hidden sm:inline-flex">
-              Reserve
-            </CtaLink>
+            <div className="hidden sm:block">
+              <CtaLink href="#booking" size="sm">
+                Reserve
+              </CtaLink>
+            </div>
           </div>
         </div>
       </header>
