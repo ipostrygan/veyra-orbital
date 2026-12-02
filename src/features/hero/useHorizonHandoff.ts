@@ -1,0 +1,84 @@
+"use client";
+
+import { useCallback, useRef } from "react";
+import { registerIntroAsset, settleIntroAsset, trackIntroAsset } from "@/features/intro/introAssets";
+import { introPlayed, onIntroLaunch } from "@/features/intro/introStore";
+import { deferInContext, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+
+const SCENE_CHUNK = "hero-scene-chunk";
+const SCENE_FRAME = "hero-scene-frame";
+
+/**
+ * The hero's half of the intro hand-off.
+ * The horizon light's core sits exactly where the loader's launch point was
+ * and looks identical, so when the loader disappears nothing changes on
+ * screen. From there the flare spreads along the horizon and the planet
+ * rises until its limb meets the light.
+ *
+ * Also registers the scene chunk and first compiled frame as intro assets.
+ * `rise` (0 → 1) is read by the 3D scene every frame. It stays at 1 when
+ * the intro was skipped or motion is reduced: the planet is simply at rest.
+ */
+export function useHorizonHandoff<T extends HTMLElement>(loadScene: () => Promise<unknown>) {
+  const ref = useRef<T>(null);
+  const rise = useRef(1);
+  const sceneReady = useRef(false);
+  const startRise = useRef<(() => void) | null>(null);
+
+  const onSceneReady = useCallback(() => {
+    settleIntroAsset(SCENE_FRAME);
+    sceneReady.current = true;
+    startRise.current?.();
+  }, []);
+
+  useGSAP(
+    () => {
+      const root = ref.current;
+      if (!root) return;
+
+      registerIntroAsset(SCENE_FRAME);
+      trackIntroAsset(SCENE_CHUNK, loadScene());
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, (context) => {
+        if (!introPlayed()) return;
+
+        const flare = root.querySelector<HTMLElement>('[data-horizon="flare"]');
+        const bloom = root.querySelector<HTMLElement>('[data-horizon="bloom"]');
+        gsap.set(flare, { scaleX: 0 });
+        gsap.set(bloom, { opacity: 0 });
+        rise.current = 0;
+
+        let launched = false;
+        let rising = false;
+        const tryRise = deferInContext(context, () => {
+          if (!launched || !sceneReady.current || rising) return;
+          rising = true;
+          gsap.to(rise, { current: 1, duration: 2.8, ease: "expo.out" });
+        });
+        startRise.current = tryRise;
+
+        const stopListening = onIntroLaunch(
+          deferInContext(context, () => {
+            launched = true;
+            gsap
+              .timeline()
+              .to(flare, { scaleX: 1, duration: 1.8, ease: "expo.out" }, 0.05)
+              .to(bloom, { opacity: 1, duration: 2.4, ease: "power2.out" }, 0.1);
+            tryRise();
+          }),
+        );
+
+        return () => {
+          stopListening();
+          startRise.current = null;
+          rise.current = 1;
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
+
+  return { ref, rise, onSceneReady };
+}
