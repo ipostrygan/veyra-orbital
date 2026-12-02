@@ -1,6 +1,7 @@
 import { BackgroundWord } from "@/components/ui/BackgroundWord";
 import { RevealWords } from "@/components/ui/RevealWords";
 import { Cabins } from "./cabins/Cabins";
+import { Views } from "./views/Views";
 
 /**
  * Chapter three, the station: the suites as one pinned stage, a statement
@@ -22,6 +23,7 @@ export function Station() {
         </div>
       </div>
 
+      <Views />
     </section>
   );
 }
