@@ -3,9 +3,9 @@
 import { type RefObject, use, useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from "three";
-import type { QualityTier } from "./quality";
-import { createAtmosphereMaterial, createEarthMaterial } from "./shaders";
-import { loadEarthTextures } from "./textures";
+import type { QualityTier } from "@/components/three/earth/quality";
+import { createAtmosphereMaterial, createEarthMaterial } from "@/components/three/earth/shaders";
+import { loadEarthTextures } from "@/components/three/earth/textures";
 
 /** Thin shell: 2% of the radius, about 130 km. */
 const ATMOSPHERE_SCALE = 1.02;

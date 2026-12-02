@@ -3,7 +3,7 @@
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, type Group, type Points, type ShaderMaterial } from "three";
-import { createPointsMaterial, createStationMaterial } from "./shaders";
+import { createPointsMaterial, createStationMaterial } from "@/components/three/earth/shaders";
 
 /** 408 km above a 6,371 km Earth, to scale. */
 const RADIUS = 1 + 408 / 6371;

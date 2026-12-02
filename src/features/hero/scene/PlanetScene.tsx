@@ -7,7 +7,7 @@ import { ReadySignal } from "@/components/three/ReadySignal";
 import { Earth } from "./Earth";
 import { HeroCamera } from "./HeroCamera";
 import { Orbit } from "./Orbit";
-import { getSceneQuality } from "./quality";
+import { getSceneQuality } from "@/components/three/earth/quality";
 import { Starfield } from "./Starfield";
 import { usePointer } from "./usePointer";
 

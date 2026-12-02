@@ -4,7 +4,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, type Group, MathUtils, type Points, type ShaderMaterial } from "three";
 import { createRandom } from "./random";
-import { createPointsMaterial } from "./shaders";
+import { createPointsMaterial } from "@/components/three/earth/shaders";
 import type { Pointer } from "./usePointer";
 
 const RADIUS = 40;
