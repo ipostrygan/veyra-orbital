@@ -1,3 +1,5 @@
+import { isLiteDevice } from "@/lib/device";
+
 export type QualityTier = "full" | "lite";
 
 export type SceneQuality = {
@@ -14,10 +16,10 @@ const TIERS: Record<QualityTier, SceneQuality> = {
   lite: { tier: "lite", segments: 72, stars: 450, dpr: [1, 1.5], antialias: false },
 };
 
-/** Phones and small tablets: lower-poly sphere, 1K textures, fewer stars. */
-const LITE = "(max-width: 47.99rem), (pointer: coarse) and (max-width: 63.99rem)";
-
-/** Browser only: decided once, when the scene mounts. */
+/**
+ * Browser only: decided once, when the scene mounts. Phones and small
+ * tablets get a lower-poly sphere, 1K textures and fewer stars.
+ */
 export function getSceneQuality(): SceneQuality {
-  return window.matchMedia(LITE).matches ? TIERS.lite : TIERS.full;
+  return isLiteDevice() ? TIERS.lite : TIERS.full;
 }

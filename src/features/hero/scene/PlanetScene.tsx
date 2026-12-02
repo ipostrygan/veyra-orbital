@@ -1,8 +1,9 @@
 "use client";
 
-import { type RefObject, useEffect, useRef, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { type RefObject, useRef, useState } from "react";
+import { Canvas } from "@react-three/fiber";
 import { Vector3 } from "three";
+import { ReadySignal } from "@/components/three/ReadySignal";
 import { Earth } from "./Earth";
 import { HeroCamera } from "./HeroCamera";
 import { Orbit } from "./Orbit";
@@ -12,33 +13,6 @@ import { usePointer } from "./usePointer";
 
 /** --color-bg. */
 const PAGE = "#050507";
-
-/**
- * Reports the scene ready once its shaders are compiled and a frame has
- * been drawn, so the intro only hands off to a planet that can move
- * without a hitch. The textures suspend the whole canvas until they load,
- * so this covers them as well.
- */
-function ReadySignal({ onReady }: { readonly onReady: () => void }) {
-  const gl = useThree((state) => state.gl);
-  const scene = useThree((state) => state.scene);
-  const camera = useThree((state) => state.camera);
-
-  useEffect(() => {
-    let cancelled = false;
-    let frame = 0;
-    const signal = () => {
-      if (!cancelled) frame = requestAnimationFrame(onReady);
-    };
-    gl.compileAsync(scene, camera).then(signal, signal);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
-  }, [gl, scene, camera, onReady]);
-
-  return null;
-}
 
 export type PlanetSceneProps = {
   /** False for reduced motion: one still, composed frame. */
