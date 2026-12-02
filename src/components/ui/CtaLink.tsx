@@ -3,14 +3,21 @@ import { cn } from "@/lib/cn";
 
 type CtaLinkProps = ComponentPropsWithoutRef<"a"> & {
   readonly variant?: "accent" | "ghost";
+  readonly size?: "md" | "sm";
 };
+
+const sizes = {
+  md: { pill: "h-12 px-6 text-sm", square: "size-12" },
+  sm: { pill: "h-9 px-4 text-[0.8125rem]", square: "size-9" },
+} as const;
 
 /**
  * Pill CTA with its square arrow button. One link, one focus target:
  * the arrow is decorative and moves with the pill on hover and press.
  */
-export function CtaLink({ variant = "accent", className, children, ...props }: CtaLinkProps) {
+export function CtaLink({ variant = "accent", size = "md", className, children, ...props }: CtaLinkProps) {
   const accent = variant === "accent";
+  const dims = sizes[size];
   return (
     <a
       {...props}
@@ -21,7 +28,8 @@ export function CtaLink({ variant = "accent", className, children, ...props }: C
     >
       <span
         className={cn(
-          "inline-flex h-12 items-center rounded-full px-6 text-sm font-medium tracking-tight",
+          "inline-flex items-center rounded-full font-medium tracking-tight",
+          dims.pill,
           "transition-[background-color,color,transform] duration-500 ease-out-expo",
           "group-active:scale-[0.98]",
           accent
@@ -34,7 +42,8 @@ export function CtaLink({ variant = "accent", className, children, ...props }: C
       <span
         aria-hidden
         className={cn(
-          "grid size-12 place-items-center overflow-hidden rounded-sm",
+          "grid place-items-center overflow-hidden rounded-sm",
+          dims.square,
           "transition-[background-color,transform] duration-500 ease-out-expo",
           "group-active:scale-[0.96]",
           accent
