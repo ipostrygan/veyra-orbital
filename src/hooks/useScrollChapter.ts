@@ -3,6 +3,11 @@
 import { useRef } from "react";
 import { gsap, MOTION_OK, MOTION_REDUCED, useGSAP } from "@/lib/gsap";
 
+/** Pinning needs room: below this width chapters scroll normally. */
+const PIN_MIN_WIDTH = "(min-width: 48rem)";
+const CAN_PIN = `${MOTION_OK} and ${PIN_MIN_WIDTH}`;
+const CANNOT_PIN = `${MOTION_REDUCED}, (max-width: 47.99rem)`;
+
 type ScrollChapterOptions = {
   /** Scroll distance the chapter stays pinned for, in viewport heights. */
   readonly length?: number;
@@ -12,7 +17,7 @@ type ScrollChapterOptions = {
 
 /**
  * A full-bleed chapter pinned while its timeline scrubs with scroll.
- * Reduced motion: no pin, the timeline jumps to its end state.
+ * Reduced motion or narrow screens: no pin, the timeline jumps to its end state.
  */
 export function useScrollChapter<T extends HTMLElement>({ length = 1.5, build }: ScrollChapterOptions) {
   const ref = useRef<T>(null);
@@ -23,7 +28,7 @@ export function useScrollChapter<T extends HTMLElement>({ length = 1.5, build }:
       if (!root) return;
 
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add(CAN_PIN, () => {
         const timeline = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -37,7 +42,7 @@ export function useScrollChapter<T extends HTMLElement>({ length = 1.5, build }:
         });
         build(timeline, root);
       });
-      mm.add(MOTION_REDUCED, () => {
+      mm.add(CANNOT_PIN, () => {
         const timeline = gsap.timeline({ paused: true });
         build(timeline, root);
         timeline.progress(1);
