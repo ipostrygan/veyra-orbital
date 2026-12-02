@@ -1,8 +1,23 @@
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { Booking } from "@/features/booking/Booking";
+import { SiteFooter } from "@/features/footer/SiteFooter";
+import { SiteHeader } from "@/features/header/SiteHeader";
+import { Hero } from "@/features/hero/Hero";
+import { Journey } from "@/features/journey/Journey";
+import { Station } from "@/features/station/Station";
+
 export default function Home() {
   return (
-    <main className="container-page py-32">
-      <p className="label-mono text-fg-subtle">001 / ’31</p>
-      <h1 className="text-display-xl">A week above the world</h1>
-    </main>
+    <>
+      <SmoothScroll />
+      <SiteHeader />
+      <main id="main">
+        <Hero />
+        <Journey />
+        <Station />
+        <Booking />
+      </main>
+      <SiteFooter />
+    </>
   );
 }
