@@ -6,7 +6,7 @@ Launch website for VEYRA ORBITAL, a fictional company selling week-long stays on
 - Next.js 16 (App Router, Cache Components, Turbopack), React 19, strict TypeScript
 - Tailwind CSS 4: all design tokens live in [src/app/globals.css](src/app/globals.css)
 - GSAP + ScrollTrigger for motion, Lenis for smooth scroll
-- three.js + React Three Fiber for the hero planet, lazy-loaded, with custom GLSL shaders
+- three.js + React Three Fiber for the hero planet and the journey sphere, lazy-loaded, with custom GLSL shaders
 
 - Next.js route handlers + Supabase (Postgres) for the reservations API, Zod 4 for the contract
 
@@ -62,15 +62,17 @@ src/
     header/            Nav, live UTC clock, T-minus counter
     hero/              Pinned hero chapter: masked headline, scroll-driven Earth
       scene/           Lazy R3F scene: Earth + atmosphere shaders, starfield, orbit, camera framing, textures
-    journey/           Pinned, scroll-scrubbed launch timeline
+    journey/           Pinned LAUNCH → ORBIT → STATION → RETURN scene: photographs, HUD, one scrubbed timeline
+      scene/           Lazy R3F scene: morphing sphere shader, rings of text on a CanvasTexture, camera fit
     station/           Word-by-word reveal, pull quote, specs
     booking/           Reservation chapter and its typed API client
     footer/
   components/
     ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord
+    three/             ReadySignal, shared by both 3D scenes
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
     ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
-  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNow, usePrefersReducedMotion
+  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion
   lib/                 GSAP setup, fonts, site constants, time formatting
 ```
 
@@ -80,6 +82,10 @@ src/
 - Accent orange is for CTAs, markers and live states only.
 
 ## Credits
+Journey photographs by NASA (public domain), converted to greyscale: Artemis II at Launch Pad 39B (Sam Lott), ISS040-E-80833 (Expedition 40), ISS038-E-13587 (the Cupola, Expedition 38) and S63-09630 (Mercury MA-9 splashdown, 1963). From [images.nasa.gov](https://images.nasa.gov); NASA does not endorse this project.
+
+Simplex noise in the journey shader: [webgl-noise](https://github.com/ashima/webgl-noise) by Ashima Arts and Stefan Gustavson (MIT).
+
 Earth textures (day, night, clouds) by [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, based on NASA imagery. Resized and recompressed for the web: 4K/2K for desktop, 1K for phones.
 
 See [AGENTS.md](AGENTS.md) for the full brief and [AI_NOTES.md](AI_NOTES.md) for how AI was used.
