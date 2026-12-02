@@ -1,6 +1,7 @@
 import { BackgroundWord } from "@/components/ui/BackgroundWord";
 import { RevealWords } from "@/components/ui/RevealWords";
 import { Cabins } from "./cabins/Cabins";
+import { Experiences } from "./experiences/Experiences";
 import { Views } from "./views/Views";
 
 /**
@@ -24,6 +25,7 @@ export function Station() {
       </div>
 
       <Views />
+      <Experiences />
     </section>
   );
 }
