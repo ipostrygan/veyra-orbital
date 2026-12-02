@@ -1,7 +1,7 @@
-import { CtaLink } from "@/components/ui/CtaLink";
 import { navItems, site } from "@/lib/site";
 import { LiveTelemetry } from "./LiveTelemetry";
 
+/** Logo left, navigation centred on the page, live telemetry right. */
 export function SiteHeader() {
   return (
     <>
@@ -12,17 +12,17 @@ export function SiteHeader() {
         Skip to content
       </a>
       <header className="intro-reveal fixed inset-x-0 top-0 z-40 border-b border-hairline bg-bg/70 backdrop-blur-md [--intro-delay:1.1s] intro-pending:-translate-y-full">
-        <div className="container-page flex h-(--header-h) items-center justify-between gap-6">
+        <div className="container-page grid h-(--header-h) grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
           <a
             href="#top"
-            className="label-mono text-fg transition-colors duration-300 hover:text-fg-muted"
+            className="label-mono justify-self-start whitespace-nowrap text-fg transition-colors duration-300 hover:text-fg-muted"
             aria-label={`${site.name}, back to top`}
           >
             {site.name}
           </a>
 
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex gap-8">
+            <ul className="flex gap-10">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <a
@@ -36,13 +36,8 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-6">
+          <div className="justify-self-end">
             <LiveTelemetry />
-            <div className="hidden sm:block">
-              <CtaLink href="#booking" size="sm">
-                Reserve
-              </CtaLink>
-            </div>
           </div>
         </div>
       </header>
