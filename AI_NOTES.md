@@ -17,6 +17,7 @@ How AI (Claude Code) was used to build the VEYRA ORBITAL launch website. Updated
 2. "Create AI_NOTES.md and commit both."
 3. "Scaffold the app based on AGENTS.md guidelines."
 4. "Build apps/api (Next.js API routes + Supabase)": models, endpoints, `SELECT … FOR UPDATE`, one error shape, CORS, rate limiting, idempotency key, seed data, env file.
+5. "Test the Supabase connection, if positive seed the db: 3 tiers, 6 cabins and 12 departures across 2031–2032, with 2 sold out."
 
 ## Where it got things wrong and how that was fixed
 - **Responsive CTA visibility.** Claude passed `hidden sm:inline-flex` to a component that already sets `inline-flex`; the component's class won, so the header CTA showed on phones. Fixed by wrapping it in a `hidden sm:block` element instead of overriding classes.
@@ -28,6 +29,7 @@ How AI (Claude Code) was used to build the VEYRA ORBITAL launch website. Updated
 
 - **Monorepo nobody asked for.** Prompt 4 said "apps/api", and Claude started turning the repo into npm workspaces (`apps/api`, `packages/shared`). Rejected: this is one app. The API became route handlers under `src/app/api`, and the shared schemas became `src/contracts`.
 - **Swallowed prerender signal.** The `route()` error wrapper caught the error `connection()` throws to stop prerendering, so the build logged failures and the wrapper would have turned it into a 500. Fixed with `unstable_rethrow` before any other handling.
+- **Connecting Supabase.** The dashboard's Next.js guide only gives browser values, so the secret key slot first held a URL, then the publishable key, and the secret was briefly pasted into the tracked `.env.example`. Claude checked every value masked, restored `.env.example` before it could be committed, and refused to migrate when `DATABASE_URL` pointed at a different project ref than `SUPABASE_URL`. The migration and seed then ran over the session pooler in one `psql` transaction and were verified through `/api/*`.
 - **Lost error class across `use cache`.** A missing secret inside a cached query reached the wrapper as a plain error (500, not 503), because errors are serialised across the cache boundary. Config is now checked before entering the cache.
 
 ## Decisions worth knowing
