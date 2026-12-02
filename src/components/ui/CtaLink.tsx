@@ -4,6 +4,8 @@ import { cn } from "@/lib/cn";
 type CtaLinkProps = ComponentPropsWithoutRef<"a"> & {
   readonly variant?: "accent" | "ghost";
   readonly size?: "md" | "sm";
+  /** The square arrow button. Off for a quiet secondary link. */
+  readonly arrow?: boolean;
 };
 
 const sizes = {
@@ -15,7 +17,14 @@ const sizes = {
  * Pill CTA with its square arrow button. One link, one focus target:
  * the arrow is decorative and moves with the pill on hover and press.
  */
-export function CtaLink({ variant = "accent", size = "md", className, children, ...props }: CtaLinkProps) {
+export function CtaLink({
+  variant = "accent",
+  size = "md",
+  arrow = true,
+  className,
+  children,
+  ...props
+}: CtaLinkProps) {
   const accent = variant === "accent";
   const dims = sizes[size];
   return (
@@ -39,20 +48,22 @@ export function CtaLink({ variant = "accent", size = "md", className, children, 
       >
         {children}
       </span>
-      <span
-        aria-hidden
-        className={cn(
-          "grid place-items-center overflow-hidden rounded-sm",
-          dims.square,
-          "transition-[background-color,transform] duration-500 ease-out-expo",
-          "group-active:scale-[0.96]",
-          accent
-            ? "bg-accent text-bg group-hover:bg-accent-hover"
-            : "border border-hairline-strong text-fg group-hover:bg-surface-2",
-        )}
-      >
-        <ArrowIcon />
-      </span>
+      {arrow ? (
+        <span
+          aria-hidden
+          className={cn(
+            "grid place-items-center overflow-hidden rounded-sm",
+            dims.square,
+            "transition-[background-color,transform] duration-500 ease-out-expo",
+            "group-active:scale-[0.96]",
+            accent
+              ? "bg-accent text-bg group-hover:bg-accent-hover"
+              : "border border-hairline-strong text-fg group-hover:bg-surface-2",
+          )}
+        >
+          <ArrowIcon />
+        </span>
+      ) : null}
     </a>
   );
 }
