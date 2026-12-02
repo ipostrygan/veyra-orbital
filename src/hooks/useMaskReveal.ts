@@ -1,10 +1,14 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { onIntroLaunch } from "@/features/intro/introStore";
+import { deferInContext, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 type MaskRevealOptions = {
-  /** "mount" plays immediately (hero); "scroll" waits for the viewport. */
+  /**
+   * "mount" plays as the page is revealed: at the intro hand-off, or on
+   * hydration when the intro is skipped. "scroll" waits for the viewport.
+   */
   readonly trigger?: "mount" | "scroll";
   readonly delay?: number;
   readonly stagger?: number;
@@ -29,15 +33,15 @@ export function useMaskReveal<T extends HTMLElement>({
       if (lines.length === 0) return;
 
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        gsap.from(lines, {
-          yPercent: 115,
-          duration: 1.3,
-          ease: "expo.out",
-          delay,
-          stagger,
-          scrollTrigger:
-            trigger === "scroll" ? { trigger: root, start: "top 85%", once: true } : undefined,
+      mm.add(MOTION_OK, (context) => {
+        const reveal = { yPercent: 0, duration: 1.3, ease: "expo.out", delay, stagger } as const;
+        gsap.set(lines, { yPercent: 115 });
+        if (trigger === "mount") {
+          return onIntroLaunch(deferInContext(context, () => gsap.to(lines, reveal)));
+        }
+        gsap.to(lines, {
+          ...reveal,
+          scrollTrigger: { trigger: root, start: "top 85%", once: true },
         });
       });
       return () => mm.revert();

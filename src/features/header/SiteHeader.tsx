@@ -11,7 +11,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-bg/70 backdrop-blur-md">
+      <header className="intro-reveal fixed inset-x-0 top-0 z-40 border-b border-hairline bg-bg/70 backdrop-blur-md [--intro-delay:1.1s] intro-pending:-translate-y-full">
         <div className="container-page flex h-(--header-h) items-center justify-between gap-6">
           <a
             href="#top"
