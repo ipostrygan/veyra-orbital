@@ -22,7 +22,7 @@ function createAtmosphereMaterial(): ShaderMaterial {
       varying vec3 vNormal;
       void main() {
         float intensity = pow(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
-        gl_FragColor = vec4(glowColor, 1.0) * intensity;
+        gl_FragColor = vec4(glowColor, 1.0) * intensity * 0.55;
       }
     `,
     side: BackSide,
@@ -46,7 +46,7 @@ function Planet({ animate }: { readonly animate: boolean }) {
         <sphereGeometry args={[3, 96, 96]} />
         <meshStandardMaterial color="#0C0C10" roughness={0.9} metalness={0.05} />
       </mesh>
-      <mesh scale={1.12} material={atmosphere}>
+      <mesh scale={1.08} material={atmosphere}>
         <sphereGeometry args={[3, 64, 64]} />
       </mesh>
     </group>
