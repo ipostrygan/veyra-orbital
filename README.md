@@ -6,7 +6,7 @@ Launch website for VEYRA ORBITAL, a fictional company selling week-long stays on
 - Next.js 16 (App Router, Cache Components, Turbopack), React 19, strict TypeScript
 - Tailwind CSS 4: all design tokens live in [src/app/globals.css](src/app/globals.css)
 - GSAP + ScrollTrigger for motion, Lenis for smooth scroll
-- three.js + React Three Fiber for the hero planet, lazy-loaded
+- three.js + React Three Fiber for the hero planet, lazy-loaded, with custom GLSL shaders
 
 - Next.js route handlers + Supabase (Postgres) for the reservations API, Zod 4 for the contract
 
@@ -60,15 +60,17 @@ src/
   proxy.ts             CORS for /api
   features/            One folder per chapter of the page
     header/            Nav, live UTC clock, T-minus counter
-    hero/              Masked headline, lazy 3D planet
+    hero/              Pinned hero chapter: masked headline, scroll-driven Earth
+      scene/           Lazy R3F scene: Earth + atmosphere shaders, starfield, orbit, camera framing, textures
     journey/           Pinned, scroll-scrubbed launch timeline
     station/           Word-by-word reveal, pull quote, specs
     booking/           Reservation chapter and its typed API client
     footer/
   components/
-    ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, BackgroundWord
+    ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
-  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useNow, usePrefersReducedMotion
+    ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
+  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNow, usePrefersReducedMotion
   lib/                 GSAP setup, fonts, site constants, time formatting
 ```
 
@@ -76,5 +78,8 @@ src/
 - Animations live in hooks, never inline in components. Every hook goes through `gsap.matchMedia`, so `prefers-reduced-motion: reduce` gets the final state with no motion.
 - Colour, type and easing come only from theme tokens (`bg-surface`, `text-fg-muted`, `font-serif`, `label-mono`, `ease-out-expo`). Tailwind's default palette is switched off.
 - Accent orange is for CTAs, markers and live states only.
+
+## Credits
+Earth textures (day, night, clouds) by [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, based on NASA imagery. Resized and recompressed for the web: 4K/2K for desktop, 1K for phones.
 
 See [AGENTS.md](AGENTS.md) for the full brief and [AI_NOTES.md](AI_NOTES.md) for how AI was used.
