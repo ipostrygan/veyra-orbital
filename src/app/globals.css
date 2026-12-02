@@ -43,6 +43,8 @@
   --text-display-md: clamp(2rem, 4.5vw, 4.5rem);
   --text-display-md--line-height: 1;
   --text-display-md--letter-spacing: -0.035em;
+  /* Intro wordmark: both words plus the line must fit one row at 375px. */
+  --text-intro: clamp(2rem, 8.5vw, 12rem);
   /* Editorial serif: pull quotes and chapter titles. */
   --text-quote: clamp(1.75rem, 3.6vw, 3.5rem);
   --text-quote--line-height: 1.08;
@@ -59,6 +61,9 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --duration-reveal: 1100ms;
+
+  /* The launch point: identical in the loader and the hero's horizon light. */
+  --shadow-launch: 0 0 0.75rem 0.125rem rgb(255 90 31 / 0.6), 0 0 2.5rem 0.5rem rgb(255 90 31 / 0.18);
 
   --breakpoint-xs: 23.4375rem; /* 375px */
   --breakpoint-3xl: 120rem; /* 1920px */
@@ -110,9 +115,55 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
+
+  /*
+   * Intro contract. <html data-intro> is set before first paint by an
+   * inline script: the loader shows only while it is "play" or "running",
+   * and the page stays still beneath it.
+   */
+  .intro-loader {
+    display: none;
+  }
+  [data-intro="play"] .intro-loader,
+  [data-intro="running"] .intro-loader {
+    display: block;
+  }
+  html[data-intro="play"],
+  html[data-intro="running"] {
+    overflow: hidden;
+  }
+}
+
+/* Elements waiting for the intro hand-off before they reveal. */
+@custom-variant intro-pending (&:where([data-intro="play"] *, [data-intro="running"] *));
+
+/* Reveal after the hand-off; stagger with --intro-delay. */
+@utility intro-reveal {
+  transition:
+    opacity 1.2s var(--ease-out-expo),
+    translate 1.4s var(--ease-out-expo);
+  transition-delay: var(--intro-delay, 0s);
+}
+
+@utility intro-segment {
+  display: block;
+  flex: 1 1 0%;
+  height: 1px;
+  background: var(--color-fg-muted);
+  transform: scaleX(0);
+}
+
+@utility launch-point {
+  display: block;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  box-shadow: var(--shadow-launch);
 }
 
 @utility container-page {

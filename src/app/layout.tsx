@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { IntroScript } from "@/features/intro/IntroScript";
 import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -22,7 +23,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={fontVariables}>
+    // The intro script sets data-intro on <html> before hydration.
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <IntroScript />
+      </head>
       <body className="min-h-dvh bg-bg text-fg">{children}</body>
     </html>
   );
