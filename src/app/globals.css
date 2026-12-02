@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * VEYRA ORBITAL design tokens.
+ * Every colour, type role and easing in the art direction lives here,
+ * so components only ever reference tokens, never raw values.
+ */
+@theme {
+  /* Reset Tailwind's default palette: only our tokens exist. */
+  --color-*: initial;
+
+  --color-bg: #050507;
+  --color-surface: #0c0c10;
+  --color-surface-2: #131318;
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-hairline-strong: rgb(255 255 255 / 0.16);
+
+  --color-fg: #ededea;
+  --color-fg-muted: rgb(237 237 234 / 0.6);
+  --color-fg-subtle: rgb(237 237 234 / 0.38);
+
+  /* Re-entry orange: CTAs, markers and live states only. */
+  --color-accent: #ff5a1f;
+  --color-accent-hover: #ff6f3c;
+  /* Atmosphere blue: only inside 3D glow. */
+  --color-atmosphere: #7fa8ff;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type roles (variables come from next/font in the root layout). */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Display scale: huge, fluid, capped at 14vw. */
+  --text-display-xl: clamp(3.5rem, 14vw, 16rem);
+  --text-display-xl--line-height: 0.88;
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-lg: clamp(2.75rem, 8vw, 9rem);
+  --text-display-lg--line-height: 0.92;
+  --text-display-lg--letter-spacing: -0.04em;
+  --text-display-md: clamp(2rem, 4.5vw, 4.5rem);
+  --text-display-md--line-height: 1;
+  --text-display-md--letter-spacing: -0.035em;
+  /* Editorial serif: pull quotes and chapter titles. */
+  --text-quote: clamp(1.75rem, 3.6vw, 3.5rem);
+  --text-quote--line-height: 1.08;
+  --text-quote--letter-spacing: -0.01em;
+  /* Mono labels: uppercase 11px, 0.12em. */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.12em;
+
+  --tracking-display: -0.04em;
+  --tracking-label: 0.12em;
+
+  /* Motion: expo.out / power4.out, nothing bouncy. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-reveal: 1100ms;
+
+  --breakpoint-xs: 23.4375rem; /* 375px */
+  --breakpoint-3xl: 120rem; /* 1920px */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --gutter: clamp(1.25rem, 3.5vw, 3rem);
+    --header-h: 4rem;
+  }
+
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Lenis smooth scroll integration. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility container-page {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Wrapper for masked line reveals: children slide up from below the mask. */
+@utility mask-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
 }
