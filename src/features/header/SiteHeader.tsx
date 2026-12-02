@@ -1,0 +1,49 @@
+import { CtaLink } from "@/components/ui/CtaLink";
+import { navItems, site } from "@/lib/site";
+import { LiveTelemetry } from "./LiveTelemetry";
+
+export function SiteHeader() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="label-mono fixed top-3 left-3 z-50 -translate-y-20 rounded-full bg-accent px-4 py-2 text-bg focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-bg/70 backdrop-blur-md">
+        <div className="container-page flex h-(--header-h) items-center justify-between gap-6">
+          <a
+            href="#top"
+            className="label-mono text-fg transition-colors duration-300 hover:text-fg-muted"
+            aria-label={`${site.name}, back to top`}
+          >
+            {site.name}
+          </a>
+
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex gap-8">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="label-mono text-fg-muted transition-colors duration-300 hover:text-fg"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-6">
+            <LiveTelemetry />
+            <CtaLink href="#booking" size="sm" className="hidden sm:inline-flex">
+              Reserve
+            </CtaLink>
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
