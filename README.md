@@ -8,26 +8,62 @@ Launch website for VEYRA ORBITAL, a fictional company selling week-long stays on
 - GSAP + ScrollTrigger for motion, Lenis for smooth scroll
 - three.js + React Three Fiber for the hero planet, lazy-loaded
 
+- Next.js route handlers + Supabase (Postgres) for the reservations API, Zod 4 for the contract
+
 ## Getting started
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in the Supabase values
 npm run dev     # http://localhost:3000
 npm run lint
 npm run build
 ```
 
+### Database
+Run [supabase/migrations/](supabase/migrations/) and then [supabase/seed.sql](supabase/seed.sql) in your Supabase project, using `supabase db push` with the CLI or the SQL editor. The seed adds 3 tiers, 6 cabins and 12 departures across 2031–2032 (VX-01 and VX-02 are sold out), plus a few fictional reservations. It is safe to run again.
+
+| Variable | |
+| --- | --- |
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_SECRET_KEY` | Secret (or legacy `service_role`) key, server only |
+| `ALLOWED_ORIGINS` | Comma-separated origins allowed to call `/api` from a browser |
+
+## API
+
+Every response is JSON. Success is `{ data }`. Every error is `{ error: { code, message, fields? } }`.
+
+| | | |
+| --- | --- | --- |
+| `GET` | `/api/tiers` | Cached for hours |
+| `GET` | `/api/cabins` | Cached for hours |
+| `GET` | `/api/departures` | Upcoming flights with live `seatsRemaining`, never cached |
+| `POST` | `/api/reservations` | Needs an `Idempotency-Key` header. `201`, `409` sold out / not enough seats / closed, `422` with `fields`, `429` |
+| `GET` | `/api/reservations/:reference` | Public view: no phone, date of birth or full email |
+
+How it holds up:
+- **No overbooking.** `create_reservation` (in the migration) runs in one transaction. It takes `SELECT … FOR UPDATE` on the departure row, counts seats, prices the booking from the database and inserts the reservation. supabase-js can't hold a transaction open, so this lives in Postgres and is called over RPC.
+- **No double submits.** The idempotency key is checked under the same lock. A retry with the same key and body returns the original reservation with `Idempotent-Replayed: true`. The same key with a different body gets `422 IDEMPOTENCY_KEY_REUSED`.
+- **Rate limits** are counted in Postgres (fixed window, IPs hashed), so they hold across serverless instances: 10 bookings per 10 minutes, and 30 lookups per minute so short references can't be guessed quickly.
+- **CORS** is set in [src/proxy.ts](src/proxy.ts) from `ALLOWED_ORIGINS`.
+- **RLS** is on for every table with no policies. Only the server's secret key can read or write.
+
 ## Structure
 
 ```
+supabase/              Migration (schema, booking + rate-limit functions) and seed
 src/
   app/                 Root layout, page, global tokens
+    api/               Route handlers: tiers, cabins, departures, reservations
+  contracts/           Zod schemas + error shape, imported by both server and browser
+  server/              Server-only: env, Supabase client, HTTP helpers, rate limit, queries
+  proxy.ts             CORS for /api
   features/            One folder per chapter of the page
     header/            Nav, live UTC clock, T-minus counter
     hero/              Masked headline, lazy 3D planet
     journey/           Pinned, scroll-scrubbed launch timeline
     station/           Word-by-word reveal, pull quote, specs
-    booking/           Reservation chapter
+    booking/           Reservation chapter and its typed API client
     footer/
   components/
     ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, BackgroundWord
