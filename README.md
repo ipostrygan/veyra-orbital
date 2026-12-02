@@ -64,16 +64,19 @@ src/
       scene/           Lazy R3F scene: Earth + atmosphere shaders, starfield, orbit, camera framing, textures
     journey/           Pinned LAUNCH → ORBIT → STATION → RETURN scene: photographs, HUD, one scrubbed timeline
       scene/           Lazy R3F scene: morphing sphere shader, rings of text on a CanvasTexture, camera fit
-    station/           Word-by-word reveal, pull quote, specs
-    booking/           Reservation chapter and its typed API client
+    station/           The station chapter, composed of:
+      cabins/          Pinned "Nowhere to go but up" stage: cards grow between CSS slot boxes; figures from GET /api/cabins
+      views/           Pinned day → night passes, places pinned to points on cover-framed photographs
+      experiences/     Cards floating in CSS 3D on a spring simulation; a snap row on phones
+    booking/           Reservation chapter
     footer/
   components/
-    ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord
+    ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord, Sheet (native modal dialog)
     three/             ReadySignal, shared by both 3D scenes
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
     ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
-  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion
-  lib/                 GSAP setup, fonts, site constants, time formatting
+  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion, useRetained
+  lib/                 Typed API client, GSAP setup, fonts, site constants, time formatting
 ```
 
 ## Conventions
@@ -83,6 +86,8 @@ src/
 
 ## Credits
 Journey photographs by NASA (public domain), converted to greyscale: Artemis II at Launch Pad 39B (Sam Lott), ISS040-E-80833 (Expedition 40), ISS038-E-13587 (the Cupola, Expedition 38) and S63-09630 (Mercury MA-9 splashdown, 1963). From [images.nasa.gov](https://images.nasa.gov); NASA does not endorse this project.
+
+Station photographs by NASA (public domain), from [images.nasa.gov](https://images.nasa.gov). Cabins, in greyscale: the ISS Cupola (ISS043-E-193556, ISS036-E-005944, ISS043-E-284928). Views, colour pulled back to 42%: Saharan dust over Western Sahara (ISS007-E-08259) and the aurora australis over the southern Indian Ocean (ISS065-E-214281). Experiences, cropped and in greyscale: ISS032-E-025174, ISS036-E-019775, ISS062-E-081621, ISS058-E-001781, ISS044-E-045215, ISS066-E-091822. Crops leave out faces and agency markings.
 
 Simplex noise in the journey shader: [webgl-noise](https://github.com/ashima/webgl-noise) by Ashima Arts and Stefan Gustavson (MIT).
 
