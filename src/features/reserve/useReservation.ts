@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canBoard, departuresIn, findDeparture, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
 import type { Manifest } from "@/domain/useManifest";
+import { prefersReducedMotion } from "@/lib/motion";
 import {
   type Draft,
   type FieldName,
@@ -95,7 +96,7 @@ export function useReservation(manifest: Manifest) {
     if (!control) return;
     focused.current = focusTarget;
     control.focus({ preventScroll: true });
-    control.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    control.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [focusTarget, step]);
 
   /** Sets the draft, and re-checks any field already showing an error so it clears as soon as it's fixed. */

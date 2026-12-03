@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { gsap, MOTION_REDUCED, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 import { INTRO } from "./config";
 import { getIntroAssetProgress, trackIntroAsset } from "./introAssets";
 import { getIntroPhase, launchIntro, writeAttribute } from "./introStore";
@@ -52,7 +53,7 @@ export function useIntroSequence<T extends HTMLElement>() {
       const countdown = part(root, "countdown");
       const altitude = part(root, "altitude");
 
-      const reduced = window.matchMedia(MOTION_REDUCED).matches;
+      const reduced = prefersReducedMotion();
       const accent = getComputedStyle(root).getPropertyValue("--color-accent").trim();
       const exitMs = reduced ? EXIT_MS.reduced : EXIT_MS.full;
       const hardStopMs = INTRO.maxMs - exitMs;

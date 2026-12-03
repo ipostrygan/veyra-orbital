@@ -9,8 +9,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /** House motion: expo.out, 0.9–1.4s, nothing bouncy. */
 gsap.defaults({ ease: "expo.out", duration: 1.1 });
 
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-export const MOTION_REDUCED = "(prefers-reduced-motion: reduce)";
+/** Re-exported so a hook built on `gsap.matchMedia` needs one import. */
+export { MOTION_OK, MOTION_REDUCED } from "./motion";
 
 /**
  * Wraps a callback that fires later (an event, a promise) so the tweens it

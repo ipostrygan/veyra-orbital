@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /**
  * Each step arrives the house way: its `[data-step-enter]` blocks rise
@@ -28,8 +29,10 @@ export function useStepEnter<T extends HTMLElement>(key: string) {
         const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) * 16 || 64;
         const top = root.getBoundingClientRect().top;
         if (top < header) {
-          const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-          window.scrollTo({ top: window.scrollY + top - header - 32, behavior: reduced ? "auto" : "smooth" });
+          window.scrollTo({
+            top: window.scrollY + top - header - 32,
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+          });
         }
         root.querySelector<HTMLElement>("[data-step-heading]")?.focus({ preventScroll: true });
       }

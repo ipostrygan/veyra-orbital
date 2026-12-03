@@ -1,7 +1,8 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { gsap, MOTION_REDUCED } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /**
  * Rolls the element's text to each new value (expo.out, 1s) instead of
@@ -20,7 +21,7 @@ export function useCountTo(
   useEffect(() => {
     const element = ref.current;
     if (!element || shown.current === value) return;
-    if (window.matchMedia(MOTION_REDUCED).matches) {
+    if (prefersReducedMotion()) {
       shown.current = value;
       element.textContent = format(value);
       return;
