@@ -85,7 +85,10 @@ const arcs = [ascentArc(STATION), returnArc(STATION)].map((arc) =>
     .filter((point) => point.visible),
 );
 
-const percent = (point: Point) => ({ left: `${(point.x / SIZE) * 100}%`, top: `${(point.y / SIZE) * 100}%` });
+// Fixed precision: full floats differ between server and browser (in the last digits and in
+// how the style is written back), which breaks hydration. 0.01% is far below a pixel.
+const toPercent = (value: number): string => `${((value / SIZE) * 100).toFixed(2)}%`;
+const percent = (point: Point) => ({ left: toPercent(point.x), top: toPercent(point.y) });
 
 const sites = [launchSite, landingSite].map((site: Site) => ({ site, at: project(toVector(site)) }));
 const station = project(STATION);
