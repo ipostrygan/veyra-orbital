@@ -7,6 +7,7 @@ import { IntroLoader } from "@/features/intro/IntroLoader";
 import { Journey } from "@/features/journey/Journey";
 import { Planner } from "@/features/planner/Planner";
 import { Station } from "@/features/station/Station";
+import { Tiers } from "@/features/tiers/Tiers";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
         <Hero />
         <Journey />
         <Station />
+        <Tiers />
         <Planner />
         <Booking />
       </main>

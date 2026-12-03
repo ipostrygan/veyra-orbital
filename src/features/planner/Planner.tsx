@@ -48,7 +48,7 @@ export function Planner() {
       <div className="relative container-page">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <IndexLabel index={4} />
+            <IndexLabel index={5} />
             <Label tone="muted">Plan your orbit</Label>
           </div>
           <Label tone="muted" className="inline-flex items-center gap-2">

@@ -228,6 +228,64 @@
   html:has(.sheet[open]) {
     overflow: hidden;
   }
+
+  /*
+   * Pointer light (hooks/usePointerLight). A 1px ring, masked to the
+   * border, lit around the cursor, plus a faint wash inside. It shows while
+   * the pointer is anywhere over the group, so neighbouring cards catch
+   * the edge of the light; keyboard focus lights the card from the top.
+   */
+  .pointer-light {
+    position: relative;
+    isolation: isolate;
+  }
+  .pointer-light::before,
+  .pointer-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out-expo);
+  }
+  .pointer-light::before {
+    z-index: 1;
+    padding: 1px;
+    background: radial-gradient(
+      22rem circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+      rgb(237 237 234 / 0.55),
+      rgb(237 237 234 / 0.12) 40%,
+      transparent 70%
+    );
+    /* Two layers, the inner one clipped to the content box, XOR'd: a 1px ring. */
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
+    -webkit-mask-composite: xor;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
+  }
+  .pointer-light::after {
+    z-index: -1;
+    background: radial-gradient(
+      32rem circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+      rgb(237 237 234 / 0.045),
+      transparent 60%
+    );
+  }
+  @media (hover: hover) {
+    .pointer-lights:hover .pointer-light::before {
+      opacity: 1;
+    }
+    .pointer-light:hover::after {
+      opacity: 1;
+    }
+  }
+  .pointer-light:has(:focus-visible)::before,
+  .pointer-light:has(:focus-visible)::after {
+    opacity: 1;
+  }
 }
 
 /* Elements waiting for the intro hand-off before they reveal. */
