@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
@@ -8,7 +8,8 @@ import { cn } from "@/lib/cn";
 import { experienceOf, formatPrice, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/domain/mission";
 import { findCountry } from "../countries";
 import { type GuestDetails, fullPhone } from "../form";
-import { formatStepIndex, type StepId, stepHref, steps } from "../steps";
+import { StepLink } from "../StepLink";
+import { formatStepIndex, type StepId, steps } from "../steps";
 import type { HoldStatus } from "../useHoldSeat";
 
 type ConfirmStepProps = {
@@ -163,11 +164,6 @@ type ReviewProps = {
 /** One step's answers, with an Edit link that is a real link (so it opens in a new tab too). */
 function Review({ step, mission, onEdit, children }: ReviewProps) {
   const title = steps.find((candidate) => candidate.id === step)?.title ?? step;
-  const edit = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    onEdit(step);
-  };
   return (
     <section aria-labelledby={`review-${step}`} className="grid gap-x-8 gap-y-4 border-t border-hairline py-7 sm:grid-cols-[9rem_minmax(0,1fr)]">
       <div className="flex items-baseline justify-between gap-4 sm:flex-col sm:justify-start sm:gap-2">
@@ -175,13 +171,14 @@ function Review({ step, mission, onEdit, children }: ReviewProps) {
           <span className="label-mono text-fg-subtle tabular-nums">{formatStepIndex(step)}</span>
           <span className="font-serif text-2xl italic">{title}</span>
         </h3>
-        <a
-          href={stepHref(mission, step)}
-          onClick={edit}
+        <StepLink
+          mission={mission}
+          step={step}
+          onNavigate={onEdit}
           className="label-mono rounded-xs text-fg-muted underline decoration-hairline-strong underline-offset-4 transition-colors duration-500 hover:text-fg hover:decoration-fg active:text-fg-subtle"
         >
           Edit<span className="sr-only"> {title.toLowerCase()}</span>
-        </a>
+        </StepLink>
       </div>
       <dl className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-6 gap-y-2.5">{children}</dl>
     </section>

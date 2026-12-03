@@ -14,7 +14,8 @@ import { CabinStep } from "./steps/CabinStep";
 import { ConfirmStep } from "./steps/ConfirmStep";
 import { DateStep } from "./steps/DateStep";
 import { GuestsStep } from "./steps/GuestsStep";
-import { formatStepIndex, stepAt, stepHref, stepIndex, steps } from "./steps";
+import { StepLink } from "./StepLink";
+import { formatStepIndex, stepAt, stepIndex, steps } from "./steps";
 import { HeldReservation } from "./success/HeldReservation";
 import { Success } from "./success/Success";
 import { MobileSummary, SummaryCard } from "./Summary";
@@ -149,20 +150,17 @@ function Flow() {
             )}
           >
             {step === "date" ? null : (
-              <a
-                href={stepHref(draft.mission, stepAt(stepIndex(step) - 1).id)}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-                  event.preventDefault();
-                  form.back();
-                }}
+              <StepLink
+                mission={draft.mission}
+                step={stepAt(stepIndex(step) - 1).id}
+                onNavigate={form.goTo}
                 className="label-mono group inline-flex h-12 items-center gap-2 rounded-full px-1 text-fg-muted transition-colors duration-500 hover:text-fg active:text-fg-subtle"
               >
                 <span aria-hidden className="transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">
                   ←
                 </span>
                 Back
-              </a>
+              </StepLink>
             )}
             {step === "confirm" ? null : (
               <CtaButton type="submit">Continue to {following.title.toLowerCase()}</CtaButton>

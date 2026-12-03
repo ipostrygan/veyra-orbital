@@ -179,8 +179,6 @@ export function useReservation(manifest: Manifest) {
     goTo(stepAt(stepIndex(step) + 1).id);
   }, [step, draft, context, reveal, goTo]);
 
-  const back = useCallback(() => goTo(stepAt(stepIndex(step) - 1).id), [step, goTo]);
-
   /** A flight the API turned down: marked on step 1 and deselected. */
   const markUnavailable = useCallback((id: string, reason: string) => {
     setUnavailable((current) => ({ ...current, [id]: reason }));
@@ -198,7 +196,6 @@ export function useReservation(manifest: Manifest) {
     setAttempt,
     goTo,
     next,
-    back,
     chooseSlot,
     chooseDeparture,
     setGuest,
