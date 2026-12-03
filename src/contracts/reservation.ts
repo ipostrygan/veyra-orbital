@@ -83,6 +83,9 @@ export const reservationFields = {
     .trim()
     .toUpperCase()
     .regex(/^[A-Z]{2}$/, { error: "Use a two-letter country code, e.g. GB." }),
+  /** Every guest is fit to fly and will complete the medical screening. */
+  medicalDeclaration: z.literal(true, { error: "Confirm the medical declaration to continue." }),
+  acceptTerms: z.literal(true, { error: "Accept the terms of carriage to continue." }),
   requests: optionalText(1000, "Keep requests under 1,000 characters."),
 } as const;
 
