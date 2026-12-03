@@ -85,6 +85,12 @@ export function parseMission(params: SearchParamsLike): Mission {
   });
 }
 
+/** The mission with one slot changed; an id that isn't an option of that slot changes nothing. */
+export function withChoice(mission: Mission, slot: Slot, id: string): Mission {
+  const next = missionSchema.parse({ ...mission, [slot]: id });
+  return next[slot] === id ? next : mission;
+}
+
 /** The query string /reserve reads back with `parseMission`. Same keys as the planner's form fields. */
 export function missionQuery(mission: Mission): string {
   return new URLSearchParams(mission).toString();

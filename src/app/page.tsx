@@ -5,6 +5,7 @@ import { SiteHeader } from "@/features/header/SiteHeader";
 import { Hero } from "@/features/hero/Hero";
 import { IntroLoader } from "@/features/intro/IntroLoader";
 import { Journey } from "@/features/journey/Journey";
+import { Planner } from "@/features/planner/Planner";
 import { Station } from "@/features/station/Station";
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
         <Hero />
         <Journey />
         <Station />
+        <Planner />
         <Booking />
       </main>
       <SiteFooter />

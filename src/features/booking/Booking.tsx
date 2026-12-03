@@ -2,16 +2,13 @@ import { CtaLink } from "@/components/ui/CtaLink";
 import { IndexLabel, Label, LiveDot } from "@/components/ui/Label";
 import { MaskText } from "@/components/ui/MaskText";
 
-/**
- * Reservation chapter. The request form and its server action
- * (the full-stack part of the brief) land here next.
- */
+/** The closing chapter: the season in one line, and the way to /reserve. */
 export function Booking() {
   return (
     <section id="booking" aria-labelledby="booking-title" className="bg-surface py-32 md:py-48">
       <div className="container-page flex flex-col gap-12">
         <div className="flex items-center justify-between">
-          <IndexLabel index={4} />
+          <IndexLabel index={5} />
           <Label tone="muted" className="inline-flex items-center gap-2">
             <LiveDot />
             Manifest open · 2031 season
@@ -27,7 +24,7 @@ export function Booking() {
             Twenty-four seats in the first season. A refundable deposit holds your place on the
             manifest.
           </p>
-          <CtaLink href="mailto:manifest@veyra.example">Request an invitation</CtaLink>
+          <CtaLink href="/reserve">Start a reservation</CtaLink>
         </div>
       </div>
     </section>
