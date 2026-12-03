@@ -51,6 +51,13 @@ export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2
 export const length = (a: Vec3): number => Math.sqrt(dot(a, a));
 export const scale = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
 export const normalize = (a: Vec3): Vec3 => scale(a, 1 / length(a));
+export const add = (...vectors: readonly Vec3[]): Vec3 =>
+  vectors.reduce<Vec3>((sum, v) => [sum[0] + v[0], sum[1] + v[1], sum[2] + v[2]], [0, 0, 0]);
+export const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 
 /** A point at `radius` above (lat, lon). */
 export function toVector({ lat, lon }: LatLon, radius = 1): Vec3 {
@@ -114,6 +121,9 @@ export function phaseAt(ms: number): number {
 export const orbitPoint = (u: number, ms: number): Vec3 => toVector(groundPoint(u, ms), ORBIT_RADIUS);
 
 export const stationPosition = (ms: number): Vec3 => orbitPoint(phaseAt(ms), ms);
+
+/** How far the ground track has turned about the poles between two instants, radians (negative: west). */
+export const trackDrift = (fromMs: number, toMs: number): number => -EARTH_TURN * (toMs - fromMs) * DEG;
 
 /** Unit vector along the station's direction of flight. */
 export function flightDirection(ms: number): Vec3 {
