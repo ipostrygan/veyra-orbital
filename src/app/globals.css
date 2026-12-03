@@ -338,3 +338,36 @@
   padding-bottom: 0.06em;
   margin-bottom: -0.06em;
 }
+
+/* A loading placeholder: a surface block with a slow light passing over it. */
+@utility skeleton {
+  display: block;
+  border-radius: 0.125rem;
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(237 237 234 / 0.05) 50%,
+      transparent 70%
+    )
+    0 0 / 300% 100% var(--color-surface-2);
+  animation: skeleton-sweep 1.8s var(--ease-out-quart) infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* An indeterminate progress line: a segment that runs along and fades. */
+@keyframes progress-run {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
