@@ -1,59 +1,12 @@
 import type { Tier as ApiTier } from "@/contracts";
 import { seededRates, type TierId, tiers } from "@/domain/mission";
+import { type MissionStory, missionStories } from "@/domain/missionStories";
 
 /** What a card shows from the API: the stay's length and its price per guest. */
 export type MissionFigures = Pick<ApiTier, "nights" | "priceFromUsd">;
 
-/** The editorial half of a mission, keyed by the API's tier slug. */
-export type MissionStory = {
-  readonly id: TierId;
-  readonly name: string;
-  /** One line under the name. */
-  readonly summary: string;
-  readonly features: readonly string[];
-  readonly mostRequested: boolean;
-};
-
+/** A story with the figures its card shows. */
 export type MissionOffer = MissionStory & { readonly figures: MissionFigures };
-
-export const missionStories: readonly MissionStory[] = [
-  {
-    id: "orbit",
-    name: "Orbit",
-    summary: "A week above the world, in a cabin of your own.",
-    features: [
-      "Private cabin with an Earth-facing window",
-      "Twelve weeks of flight preparation",
-      "Chef-prepared tasting menu in orbit",
-      "Sixteen sunrises a day",
-    ],
-    mostRequested: false,
-  },
-  {
-    id: "apogee",
-    name: "Apogee",
-    summary: "The long view, and a step outside.",
-    features: [
-      "Private window suite, edge-to-edge glass",
-      "One guided spacewalk",
-      "Priority cupola hours at sunrise",
-      "Personal flight surgeon, training to recovery",
-    ],
-    mostRequested: true,
-  },
-  {
-    id: "zenith",
-    name: "Zenith",
-    summary: "Ten nights and the whole top deck.",
-    features: [
-      "The entire top deck, for your party alone",
-      "Launch window set around you",
-      "Dedicated crew of four",
-      "Ten nights, three more sunrises than most",
-    ],
-    mostRequested: false,
-  },
-];
 
 /**
  * The same figures as `supabase/seed.sql` (via `seededRates` in the mission model). The

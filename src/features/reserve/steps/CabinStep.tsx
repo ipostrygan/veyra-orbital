@@ -16,7 +16,7 @@ import {
   tiers,
 } from "@/domain/mission";
 import type { CatalogIds } from "@/domain/useManifest";
-import { missionStories } from "@/features/tiers/data";
+import { missionStories } from "@/domain/missionStories";
 import { type Picture, suiteSpecs, tierPictures } from "../catalog";
 import { FieldMessages } from "../Field";
 import { type FormErrors, fieldId } from "../form";
