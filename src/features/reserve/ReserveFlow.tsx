@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
@@ -15,7 +15,7 @@ import { ConfirmStep } from "./steps/ConfirmStep";
 import { DateStep } from "./steps/DateStep";
 import { GuestsStep } from "./steps/GuestsStep";
 import { StepLink } from "./StepLink";
-import { formatStepIndex, stepAt, stepIndex, steps } from "./steps";
+import { formatStepIndex, type StepId, stepAt, stepIndex, steps } from "./steps";
 import { HeldReservation } from "./success/HeldReservation";
 import { Success } from "./success/Success";
 import { MobileSummary, SummaryCard } from "./Summary";
@@ -64,6 +64,55 @@ function Flow() {
     else form.next();
   };
 
+  // Each step's panel; only the current one is rendered.
+  const stepPanels: Readonly<Record<StepId, ReactNode>> = {
+    date: (
+      <DateStep
+        departures={manifest.departures}
+        status={manifest.status}
+        onRetry={manifest.reload}
+        value={draft.departureId}
+        onChange={form.chooseDeparture}
+        error={errors.departureId}
+        unavailable={form.context.unavailable}
+        guests={partyOf(draft.mission).guests}
+        season={seasonOf(draft.mission)}
+        notice={hold.notice}
+      />
+    ),
+    cabin: (
+      <CabinStep
+        mission={draft.mission}
+        rates={manifest.rates}
+        ids={manifest.ids}
+        errors={errors}
+        onChoose={form.chooseSlot}
+      />
+    ),
+    guests: (
+      <GuestsStep
+        guest={draft.guest}
+        party={draft.mission.party}
+        errors={errors}
+        onGuest={form.setGuest}
+        onParty={(party: PartyId) => form.chooseSlot("party", party)}
+        onBlur={form.blur}
+      />
+    ),
+    confirm: (
+      <ConfirmStep
+        mission={draft.mission}
+        departure={departure}
+        departuresLoading={departuresLoading}
+        guest={draft.guest}
+        quote={quote}
+        status={hold.status}
+        onEdit={form.goTo}
+        onRetry={() => void hold.submit()}
+      />
+    ),
+  };
+
   const summary = { mission: draft.mission, departure, departuresLoading, quote, live: manifest.live } as const;
 
   return (
@@ -97,50 +146,7 @@ function Flow() {
             </h2>
           </header>
 
-          <div data-step-enter>
-            {step === "date" ? (
-              <DateStep
-                departures={manifest.departures}
-                status={manifest.status}
-                onRetry={manifest.reload}
-                value={draft.departureId}
-                onChange={form.chooseDeparture}
-                error={errors.departureId}
-                unavailable={form.context.unavailable}
-                guests={partyOf(draft.mission).guests}
-                season={seasonOf(draft.mission)}
-                notice={hold.notice}
-              />
-            ) : step === "cabin" ? (
-              <CabinStep
-                mission={draft.mission}
-                rates={manifest.rates}
-                ids={manifest.ids}
-                errors={errors}
-                onChoose={form.chooseSlot}
-              />
-            ) : step === "guests" ? (
-              <GuestsStep
-                guest={draft.guest}
-                party={draft.mission.party}
-                errors={errors}
-                onGuest={form.setGuest}
-                onParty={(party: PartyId) => form.chooseSlot("party", party)}
-                onBlur={form.blur}
-              />
-            ) : (
-              <ConfirmStep
-                mission={draft.mission}
-                departure={departure}
-                departuresLoading={departuresLoading}
-                guest={draft.guest}
-                quote={quote}
-                status={hold.status}
-                onEdit={form.goTo}
-                onRetry={() => void hold.submit()}
-              />
-            )}
-          </div>
+          <div data-step-enter>{stepPanels[step]}</div>
 
           <div
             data-step-enter
