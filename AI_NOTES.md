@@ -27,6 +27,13 @@ How AI (Claude Code) was used to build the VEYRA ORBITAL launch website. Updated
 
   After `tsc`, `eslint` and a production build, Playwright clicked Continue, Back, browser Back, Cmd-click on Back (a new tab opened; the flow stayed put) and each Edit link on a seeded confirm step, with `POST /api/reservations` blocked.
 
+  Then §4–6, smallest first. §6 put the reduced-motion queries in `lib/motion.ts` with `prefersReducedMotion()`, so the four hand-written `matchMedia` checks share one function, which doesn't pull in GSAP. §5 moved fifteen `Intl` formatters and six singular/plural ternaries into `lib/format.ts`, copying each formatter's options exactly so no string changes. §4 came in three commits:
+  - `useReservation`'s state is now a pure `reservationReducer`, so its callbacks only dispatch and no longer change on every keystroke;
+  - `useHoldSeat` takes only the fields and commands it uses, and `outcomeFor` decides what an API refusal means for the form;
+  - the step panel comes from a map instead of four ternaries.
+
+  /reserve needs the live API, so instead of driving it in a browser Claude ran the reducer and `outcomeFor` in Node, through the project's own `jiti`, against the cases the old code handled: the suggested flight becoming the visitor's own, the season following the flight, errors clearing once fixed, blur on an empty field, a refused flight never being suggested again, and every API error code with its key rule.
+
 ## Key prompts
 1. "Add this to AGENTS.md": the project brief, hard rules, art direction and code standards, pasted in full.
 2. "Create AI_NOTES.md and commit both."
@@ -43,7 +50,7 @@ How AI (Claude Code) was used to build the VEYRA ORBITAL launch website. Updated
 
 11. "Tiers: three cards, ORBIT / APOGEE / ZENITH … FAQ: a list layout in the style of Performance Lab's team list … Footer: a 'Book the quietest week of your life' CTA; mono columns, a live UTC clock and the launch site; a small witty consent banner ('Just analytics. No tracking you to orbit.'); and at the very bottom 'VEYRA ——— ORBITAL' echoing the loader, with the line growing as the user scrolls into view."
 12. "Build /reserve: a 4-step flow connected to the API. Same visual language as the landing page": steps on the left as large serif-italic titles (Date, Cabin, Guests, Confirm) with mono "01/04" indexes and a thin progress line; a sticky summary with a live price (a bottom sheet on mobile); departures as rows with a seats-left bar; tier and cabin cards with images; guest details with phone country code, 18+ date of birth, nationality, medical declaration and terms; a review with Edit links; shared Zod schemas, errors on blur, focus on the first invalid field, server 422s mapped to fields; sessionStorage plus the step in the URL; skeletons, a submit progress state with an idempotency key, retry on network failure, and a 409 that returns to step 1 with the date marked; success with the hero's planet rising and an orange orbit dot, "Your seat is held.", the reference, an .ics and "Back to Earth".
-13. "What would you refactor in this code? Provide your suggestions", then "start on §1" (stop features importing each other), then "now item 2" (one season check), then "start on 3" (the smaller duplicates in the reserve flow).
+13. "What would you refactor in this code? Provide your suggestions", then "start on §1" (stop features importing each other), then "now item 2" (one season check), then "start on 3" (the smaller duplicates in the reserve flow), then "do 4, 5 and 6 now" (the reservation reducer, one formatting module, one reduced-motion check).
 
 ## Where it got things wrong and how that was fixed
 - **Responsive CTA visibility.** Claude passed `hidden sm:inline-flex` to a component that already sets `inline-flex`; the component's class won, so the header CTA showed on phones. Fixed by wrapping it in a `hidden sm:block` element instead of overriding classes.

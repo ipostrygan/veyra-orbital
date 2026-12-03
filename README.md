@@ -71,8 +71,8 @@ src/
       cabins/          Pinned "Nowhere to go but up" stage: cards grow between CSS slot boxes; figures from GET /api/cabins
       views/           Pinned day → night passes, places pinned to points on cover-framed photographs
       experiences/     Cards floating in CSS 3D on a spring simulation; a snap row on phones
-    reserve/           /reserve: Date → Cabin → Guests → Confirm. Form model on the API's own field schemas, draft in
-                       sessionStorage, step in the URL, idempotent submit, success with the hero's planet and an .ics
+    reserve/           /reserve: Date → Cabin → Guests → Confirm. Form model on the API's own field schemas, state in a pure
+                       reducer, draft in sessionStorage, step in the URL, idempotent submit, success with the hero's planet and an .ics
     footer/
   components/
     ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord, Sheet (native modal dialog)
@@ -83,7 +83,8 @@ src/
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
     ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
   hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion, useRetained, useHydrated
-  lib/                 Typed API client, GSAP setup, fonts, site constants, time formatting
+  lib/                 Typed API client, GSAP setup, reduced-motion queries, fonts, site constants, number/price/date
+                       formatting (format.ts), the UTC clock and countdown (time.ts)
 ```
 
 ## Conventions
