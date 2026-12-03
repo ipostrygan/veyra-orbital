@@ -37,7 +37,11 @@ const optionalText = (max: number, tooLong: string) =>
     .nullish()
     .transform((value) => (value ? value : null));
 
-export const reservationInputSchema = z.object({
+/**
+ * One schema per field, so a form can validate a single field (on blur) or
+ * a single step with exactly the rules the API applies to the whole body.
+ */
+export const reservationFields = {
   departureId: z.uuid({ error: "Choose a departure." }),
   cabinTypeId: z.uuid({ error: "Choose a cabin." }),
   tierId: z.uuid({ error: "Choose a tier." }),
@@ -80,7 +84,9 @@ export const reservationInputSchema = z.object({
     .toUpperCase()
     .regex(/^[A-Z]{2}$/, { error: "Use a two-letter country code, e.g. GB." }),
   requests: optionalText(1000, "Keep requests under 1,000 characters."),
-});
+} as const;
+
+export const reservationInputSchema = z.object(reservationFields);
 /** What a form sends. */
 export type ReservationInput = z.input<typeof reservationInputSchema>;
 /** What the server works with after parsing and normalising. */
