@@ -34,8 +34,11 @@ export function useMaskReveal<T extends HTMLElement>({
 
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, (context) => {
-        const reveal = { yPercent: 0, duration: 1.3, ease: "expo.out", delay, stagger } as const;
-        gsap.set(lines, { yPercent: 115 });
+        // `y` is pinned to 0 as well: in dev, StrictMode runs this twice, and the
+        // second run would otherwise read the first run's offset back in as
+        // pixel `y`, which the reveal never undoes, leaving the line masked.
+        const reveal = { yPercent: 0, y: 0, duration: 1.3, ease: "expo.out", delay, stagger } as const;
+        gsap.set(lines, { yPercent: 115, y: 0 });
         if (trigger === "mount") {
           return onIntroLaunch(deferInContext(context, () => gsap.to(lines, reveal)));
         }
