@@ -1,7 +1,7 @@
 import { CtaLink } from "@/components/ui/CtaLink";
 import { IndexLabel, Label, LiveDot } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { formatUsdCompact } from "@/domain/mission";
+import { formatUsdCompact } from "@/lib/format";
 import type { MissionOffer } from "./data";
 
 type MissionCardProps = {

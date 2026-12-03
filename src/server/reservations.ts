@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { type Reservation, type ReservationPayload, reservationSchema } from "@/contracts";
+import { formatCount } from "@/lib/format";
 import { ApiError } from "./http";
 import { db, unwrap } from "./supabase";
 
@@ -63,7 +64,7 @@ export async function createReservation(
       throw new ApiError(409, "SOLD_OUT", "This departure is sold out. Choose another date.");
     case "insufficient_seats": {
       const seats = result.seats_remaining;
-      const message = `Only ${seats} ${seats === 1 ? "seat remains" : "seats remain"} on this departure.`;
+      const message = `Only ${formatCount(seats, "seat remains", "seats remain")} on this departure.`;
       throw new ApiError(409, "INSUFFICIENT_SEATS", message, { guests: message });
     }
     case "departure_closed":

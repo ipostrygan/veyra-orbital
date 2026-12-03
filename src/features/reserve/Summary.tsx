@@ -8,16 +8,13 @@ import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
 import {
   experienceOf,
-  formatLaunchDay,
-  formatPrice,
-  formatSupplement,
-  formatUsd,
   type Mission,
   partyOf,
   type Quote,
   suiteOf,
   tierOf,
 } from "@/domain/mission";
+import { formatDay, formatPrice, formatSupplement, formatUsd } from "@/lib/format";
 
 type SummaryProps = {
   readonly mission: Mission;
@@ -61,7 +58,7 @@ export function SummaryCard({ mission, departure, departuresLoading, quote, live
         <dt className="label-mono text-fg-subtle">Flight</dt>
         <dd className="label-mono text-fg tabular-nums">
           {departure ? (
-            `${departure.code} · ${formatLaunchDay(departure.launchDate)}`
+            `${departure.code} · ${formatDay(departure.launchDate)}`
           ) : departuresLoading ? (
             <span className="skeleton inline-block h-2.5 w-32 align-middle" />
           ) : (

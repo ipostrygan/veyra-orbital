@@ -1,8 +1,9 @@
+import { formatCount } from "./format";
+
 const pad = (value: number, length = 2): string =>
   String(value).padStart(length, "0");
 
 const MS_PER_DAY = 86_400_000;
-const thousands = new Intl.NumberFormat("en-US");
 
 /** "19:45" in UTC. */
 export function formatUtcTime(date: Date): string {
@@ -21,7 +22,7 @@ export function daysUntil(from: Date, to: Date): number {
 
 /** "T-1,486 days". */
 export function formatDaysToGo(days: number): string {
-  return `T-${thousands.format(days)} ${days === 1 ? "day" : "days"}`;
+  return `T-${formatCount(days, "day", "days")}`;
 }
 
 /** Index label like "001 / ’31". */

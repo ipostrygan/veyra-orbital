@@ -3,11 +3,10 @@
 import { Label, LiveDot } from "@/components/ui/Label";
 import { useNow } from "@/hooks/useNow";
 import { cn } from "@/lib/cn";
+import { formatFixed } from "@/lib/format";
 import { formatCountdown, formatLatLon, nextSunrise, stationState } from "./orbit";
 import type { View } from "./scene/views";
 
-const oneDecimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const twoDecimals = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 type PlannerHudProps = {
   /** The 3D scene is running: show the camera switch. Otherwise the static chart's caption. */
@@ -34,11 +33,11 @@ export function PlannerHud({ live, view, onViewChange }: PlannerHudProps) {
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 sm:p-5">
       <Corners />
       <div className="flex items-start justify-between gap-4">
-        <Readout label="Altitude" value={station ? `${oneDecimal.format(station.altitudeKm)} km` : "---.- km"} />
+        <Readout label="Altitude" value={station ? `${formatFixed(station.altitudeKm, 1)} km` : "---.- km"} />
         <Readout
           align="end"
           label="Velocity"
-          value={station ? `${twoDecimals.format(station.speedKmS)} km/s` : "-.-- km/s"}
+          value={station ? `${formatFixed(station.speedKmS, 2)} km/s` : "-.-- km/s"}
           detail={station ? `Over ${formatLatLon(station.subpoint)}` : undefined}
         />
       </div>

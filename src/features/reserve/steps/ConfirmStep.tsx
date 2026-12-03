@@ -5,7 +5,9 @@ import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { experienceOf, formatPrice, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/domain/mission";
+import { formatCalendarDate, formatFullDay, formatPrice } from "@/lib/format";
+import { formatUtcTime } from "@/lib/time";
+import { experienceOf, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/domain/mission";
 import { findCountry } from "../countries";
 import { type GuestDetails, fullPhone } from "../form";
 import { StepLink } from "../StepLink";
@@ -22,16 +24,6 @@ type ConfirmStepProps = {
   readonly onEdit: (step: StepId) => void;
   readonly onRetry: () => void;
 };
-
-const day = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
-const birthday = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
  * Step 4: everything once more, grouped by the step it came from, each
@@ -60,9 +52,9 @@ export function ConfirmStep({
         <Review step="date" mission={mission} onEdit={onEdit}>
           {departure ? (
             <>
-              <Row term="Flight" value={`${departure.code} · ${day.format(new Date(departure.launchDate))}`} />
-              <Row term="Launch" value={`${time.format(new Date(departure.launchDate))} UTC · ${departure.launchSite}`} />
-              <Row term="Return" value={day.format(new Date(departure.returnDate))} />
+              <Row term="Flight" value={`${departure.code} · ${formatFullDay(departure.launchDate)}`} />
+              <Row term="Launch" value={`${formatUtcTime(new Date(departure.launchDate))} UTC · ${departure.launchSite}`} />
+              <Row term="Return" value={formatFullDay(departure.returnDate)} />
             </>
           ) : departuresLoading ? (
             <Row term="Flight" value={<span className="skeleton inline-block h-3 w-40 align-middle" />} />
@@ -82,7 +74,7 @@ export function ConfirmStep({
           <Row term="Phone" value={fullPhone(guest).replace(/^(\+\d{1,3}?)(\d{3,4})(\d+)$/, "$1 $2 $3")} />
           <Row
             term="Born"
-            value={guest.dateOfBirth ? birthday.format(new Date(`${guest.dateOfBirth}T00:00:00Z`)) : ""}
+            value={guest.dateOfBirth ? formatCalendarDate(guest.dateOfBirth) : ""}
           />
           <Row term="Nationality" value={findCountry(guest.nationality)?.name ?? guest.nationality} />
           <Row term="Declarations" value="Medical · Terms of carriage" />

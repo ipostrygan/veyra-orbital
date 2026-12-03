@@ -1,3 +1,4 @@
+import { formatFixed } from "@/lib/format";
 import { BEAT } from "./chapters";
 
 export type Telemetry = {
@@ -49,16 +50,13 @@ export function telemetryAt(position: number): Telemetry {
   };
 }
 
-const altitudeFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const velocityFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 export type TelemetryReadout = { readonly altitude: string; readonly velocity: string; readonly day: string };
 
 /** Fixed-width strings for the mono readout: "408.0 km", "7.66 km/s", "Day 04". */
 export function formatTelemetry({ altitude, velocity, day }: Telemetry): TelemetryReadout {
   return {
-    altitude: `${altitudeFormat.format(altitude)} km`,
-    velocity: `${velocityFormat.format(velocity)} km/s`,
+    altitude: `${formatFixed(altitude, 1)} km`,
+    velocity: `${formatFixed(velocity, 2)} km/s`,
     day: `Day ${String(Math.min(7, Math.floor(day))).padStart(2, "0")}`,
   };
 }

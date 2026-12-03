@@ -5,7 +5,8 @@ import { CtaLink } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { Sheet } from "@/components/ui/Sheet";
 import { useRetained } from "@/hooks/useRetained";
-import { type Cabin, formatArea, formatGuests, formatSupplement, viewLabels } from "./data";
+import { formatArea, formatCount, formatSupplement } from "@/lib/format";
+import { type Cabin, viewLabels } from "./data";
 
 /**
  * A cabin's sheet. Keeps showing the last cabin while it closes, so the
@@ -27,7 +28,7 @@ function CabinDetailBody({ cabin, titleId }: { readonly cabin: Cabin; readonly t
   const figures = [
     { term: "Area", value: formatArea(specs.sizeM2) },
     { term: "View", value: viewLabels[specs.view] },
-    { term: "Sleeps", value: formatGuests(specs.maxGuests) },
+    { term: "Sleeps", value: formatCount(specs.maxGuests, "guest", "guests") },
     { term: "Suite supplement", value: formatSupplement(specs.priceModifierUsd) },
   ];
 

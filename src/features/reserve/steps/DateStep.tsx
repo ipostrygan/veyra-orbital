@@ -4,6 +4,8 @@ import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label, LiveDot } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
+import { formatDay, formatShortDay, formatWeekday } from "@/lib/format";
+import { formatUtcTime } from "@/lib/time";
 import { canBoard, findDeparture, type Season, seasonOfLaunch } from "@/domain/mission";
 import type { ManifestStatus } from "@/domain/useManifest";
 import { FieldMessages } from "../Field";
@@ -24,11 +26,6 @@ type DateStepProps = {
   readonly season: Season;
   readonly notice: SoldOutNotice | null;
 };
-
-const day = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
-const shortDay = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" });
-const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
-const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 
 type Group = { readonly id: string; readonly label: string; readonly departures: readonly Departure[] };
 
@@ -224,10 +221,10 @@ function DepartureRow({ departure, checked, disabled, refused, guests, controlId
 
         <span className="flex min-w-0 flex-col gap-1">
           <span className={cn("text-xl tracking-tight tabular-nums", disabled && "line-through decoration-hairline-strong")}>
-            {day.format(launch)}
+            {formatDay(launch)}
           </span>
           <span className="label-mono text-fg-subtle tabular-nums">
-            {weekday.format(launch)} · {time.format(launch)} UTC · back {shortDay.format(new Date(departure.returnDate))}
+            {formatWeekday(launch)} · {formatUtcTime(launch)} UTC · back {formatShortDay(departure.returnDate)}
           </span>
         </span>
 

@@ -70,14 +70,6 @@ export const viewLabels: Record<CabinView, string> = {
   panoramic: "Panoramic",
 };
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const area = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-
-export const formatArea = (m2: number): string => `${area.format(m2)} m²`;
-export const formatGuests = (guests: number): string => `${guests} ${guests === 1 ? "guest" : "guests"}`;
-export const formatSupplement = (usdAmount: number): string =>
-  usdAmount === 0 ? "Included" : `+${usd.format(usdAmount)}`;
-
 /** Joins stories with specs by slug; a slug the API no longer lists keeps its seeded figures. */
 export function joinCabins(specs: readonly CabinSpecs[]): Cabin[] {
   return cabinStories.map((story) => {

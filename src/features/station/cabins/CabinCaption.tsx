@@ -1,6 +1,7 @@
 import { Label, LiveDot } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { type Cabin, formatArea, formatGuests, viewLabels } from "./data";
+import { formatArea, formatCount } from "@/lib/format";
+import { type Cabin, viewLabels } from "./data";
 
 type CabinCaptionProps = {
   readonly cabin: Cabin;
@@ -20,7 +21,7 @@ export function CabinCaption({ cabin, index, total, live, onExplore, className }
   const figures = [
     { term: "Area", value: formatArea(specs.sizeM2) },
     { term: "View", value: viewLabels[specs.view] },
-    { term: "Sleeps", value: formatGuests(specs.maxGuests) },
+    { term: "Sleeps", value: formatCount(specs.maxGuests, "guest", "guests") },
   ];
 
   return (

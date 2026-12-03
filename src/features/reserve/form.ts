@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { type Departure, type ReservationInput, reservationFields } from "@/contracts";
 import { findDeparture, type Mission, partyOf, suiteOf, tierOf } from "@/domain/mission";
 import type { CatalogIds } from "@/domain/useManifest";
+import { formatCount } from "@/lib/format";
 import { findCountry } from "./countries";
 import { type StepId, stepIds } from "./steps";
 
@@ -136,7 +137,7 @@ const guestRules: Readonly<Record<Exclude<GuestField, "phoneCountry" | "phoneNum
 const departureOf = (draft: Draft, context: ValidationContext): Departure | undefined =>
   findDeparture(context.departures, draft.departureId);
 
-const seats = (count: number): string => `${count} ${count === 1 ? "seat" : "seats"}`;
+const seats = (count: number): string => formatCount(count, "seat", "seats");
 
 /** One field's error, or undefined. Pure: the same draft and context always give the same answer. */
 export function validateField(name: FieldName, draft: Draft, context: ValidationContext): string | undefined {

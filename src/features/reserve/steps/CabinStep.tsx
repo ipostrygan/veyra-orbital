@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
 import {
   experiences,
-  formatUsdCompact,
   type Mission,
   partyOf,
   type Rates,
@@ -15,6 +14,7 @@ import {
   tierOf,
   tiers,
 } from "@/domain/mission";
+import { formatArea, formatUsdCompact } from "@/lib/format";
 import type { CatalogIds } from "@/domain/useManifest";
 import { missionStories } from "@/domain/missionStories";
 import { type Picture, suiteSpecs, tierPictures } from "../catalog";
@@ -28,8 +28,6 @@ type CabinStepProps = {
   readonly errors: FormErrors;
   readonly onChoose: (slot: Slot, id: string) => void;
 };
-
-const area = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 /**
  * Step 2: the mission tier, the suite and an experience, each a radio
@@ -122,7 +120,7 @@ export function CabinStep({ mission, rates, ids, errors, onChoose }: CabinStepPr
                   <span className="text-lg font-medium tracking-tight">{suite.name}</span>
                   <span className="text-sm leading-snug text-fg-muted">{specs.line}</span>
                   <span className="label-mono mt-1 text-fg-subtle tabular-nums">
-                    {suite.facing} · {area.format(specs.sizeM2)} m² · sleeps {sleeps}
+                    {suite.facing} · {formatArea(specs.sizeM2)} · sleeps {sleeps}
                   </span>
                   <span className={cn("label-mono tabular-nums", included ? "text-fg" : "text-fg-muted")}>
                     {included ? `Included with ${tier.name}` : `+${formatUsdCompact(supplement)}`}

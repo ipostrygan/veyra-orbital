@@ -1,4 +1,5 @@
 import type { Reservation } from "@/contracts";
+import { formatCount } from "@/lib/format";
 import { site } from "@/lib/site";
 
 /**
@@ -37,7 +38,7 @@ export function reservationCalendar(reservation: Reservation, origin: string): s
   const { reference, departure, tier, cabin, guests } = reservation;
   const description = [
     `Reference ${reference}.`,
-    `${tier.name} · ${tier.nights} nights · ${cabin.name} · ${guests} ${guests === 1 ? "guest" : "guests"}.`,
+    `${tier.name} · ${tier.nights} nights · ${cabin.name} · ${formatCount(guests, "guest", "guests")}.`,
     "Your seat is held. The concierge will be in touch to confirm your flight.",
     `${origin}/reserve?held=${reference}`,
   ].join("\n");

@@ -9,10 +9,6 @@ import {
   departuresIn,
   describeMission,
   experienceOf,
-  formatLaunchDay,
-  formatPrice,
-  formatSupplement,
-  formatUsd,
   type Mission,
   partyOf,
   quoteMission,
@@ -22,6 +18,7 @@ import {
   suiteOf,
   tierOf,
 } from "@/domain/mission";
+import { formatCount, formatDay, formatPrice, formatSupplement, formatUsd } from "@/lib/format";
 
 type MissionQuoteProps = {
   readonly mission: Mission;
@@ -81,7 +78,7 @@ export function MissionQuote({ mission, rates, departures }: MissionQuoteProps) 
   );
 }
 
-const seats = (count: number): string => `${count} ${count === 1 ? "seat" : "seats"} left`;
+const seats = (count: number): string => `${formatCount(count, "seat", "seats")} left`;
 
 /** The first departure in the window that can take the whole party, live from GET /api/departures. */
 function DepartureLine({
@@ -109,7 +106,7 @@ function DepartureLine({
     <Label tone="muted" className="inline-flex items-center gap-2">
       <LiveDot />
       <span>
-        {next.code} · {formatLaunchDay(next.launchDate)}
+        {next.code} · {formatDay(next.launchDate)}
         <span className="text-fg-subtle"> · {seats(next.seatsRemaining)}</span>
       </span>
     </Label>

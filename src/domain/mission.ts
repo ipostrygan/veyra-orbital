@@ -204,25 +204,6 @@ export function quoteMission(mission: Mission, rates: Rates): Quote {
   return { guests, nights: tier.nights, stayUsd, suiteUsd, experienceUsd, totalUsd };
 }
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const usdCompact = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
-export const formatUsd = (amount: number): string => usd.format(amount);
-
-/** "$2.4M". */
-export const formatUsdCompact = (amount: number): string => usdCompact.format(amount);
-
-/** A price that may be on request. */
-export const formatPrice = (amount: number | null): string => (amount === null ? "On request" : usd.format(amount));
-
-/** A quote line added on top: "Included" when it costs nothing. */
-export const formatSupplement = (amount: number): string => (amount === 0 ? "Included" : `+${usd.format(amount)}`);
-
 /* ------------------------------------------------------------------ */
 /* Departures                                                          */
 /* ------------------------------------------------------------------ */
@@ -252,8 +233,3 @@ export const findDeparture = (
 /** Whether a departure can still take the whole party; with no party given, anyone at all. */
 export const canBoard = (departure: Departure, guests = 1): boolean =>
   departure.status === "open" && departure.seatsRemaining >= guests;
-
-const day = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
-
-/** "05 Sep 2031". */
-export const formatLaunchDay = (iso: string): string => day.format(new Date(iso));

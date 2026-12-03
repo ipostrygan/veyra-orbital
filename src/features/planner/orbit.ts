@@ -1,3 +1,5 @@
+import { formatFixed } from "@/lib/format";
+
 /**
  * The station's orbit, the sun and the mission sites, in plain math (no
  * three.js), so the HUD and the static chart can use it without loading
@@ -228,11 +230,9 @@ export function stationState(ms: number): StationState {
   };
 }
 
-const coordinate = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 /** "35.05°N, 118.15°W" */
 export function formatLatLon({ lat, lon }: LatLon): string {
-  return `${coordinate.format(Math.abs(lat))}°${lat >= 0 ? "N" : "S"}, ${coordinate.format(Math.abs(lon))}°${lon >= 0 ? "E" : "W"}`;
+  return `${formatFixed(Math.abs(lat), 2)}°${lat >= 0 ? "N" : "S"}, ${formatFixed(Math.abs(lon), 2)}°${lon >= 0 ? "E" : "W"}`;
 }
 
 const pad = (value: number): string => String(value).padStart(2, "0");
