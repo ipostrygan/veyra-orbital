@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import type { SuiteId, TierId } from "@/features/planner/mission";
+import type { SuiteId, TierId } from "@/domain/mission";
 // NASA photographs (public domain), already graded for the landing page.
 import orbitPhoto from "@/features/journey/photos/orbit.jpg";
 import cupolaPhoto from "@/features/station/cabins/photos/cupola.jpg";

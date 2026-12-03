@@ -4,7 +4,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { SuiteId } from "../mission";
+import type { SuiteId } from "@/domain/mission";
 import type { Track } from "./track";
 import { entrancePosition, type Pose, poseFor, type View } from "./views";
 

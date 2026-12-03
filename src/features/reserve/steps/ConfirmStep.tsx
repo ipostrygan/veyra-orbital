@@ -5,7 +5,7 @@ import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { experienceOf, formatPrice, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/features/planner/mission";
+import { experienceOf, formatPrice, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/domain/mission";
 import { findCountry } from "../countries";
 import { type GuestDetails, fullPhone } from "../form";
 import { formatStepIndex, type StepId, steps } from "../steps";

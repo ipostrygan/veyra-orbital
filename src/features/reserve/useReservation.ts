@@ -2,8 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBoard, departuresIn, missionQuery, partyOf, seasonOf, seasons, type Slot, withChoice } from "@/features/planner/mission";
-import type { Manifest } from "@/features/planner/useManifest";
+import { canBoard, departuresIn, missionQuery, partyOf, seasonOf, seasons, type Slot, withChoice } from "@/domain/mission";
+import type { Manifest } from "@/domain/useManifest";
 import {
   type Draft,
   type FieldName,

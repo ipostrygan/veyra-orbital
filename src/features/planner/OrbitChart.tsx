@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { MapLabel } from "./MapLabel";
-import type { Suite } from "./mission";
+import type { Suite } from "@/domain/mission";
 import {
   add,
   arcPoint,

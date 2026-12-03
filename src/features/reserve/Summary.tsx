@@ -17,7 +17,7 @@ import {
   type Quote,
   suiteOf,
   tierOf,
-} from "@/features/planner/mission";
+} from "@/domain/mission";
 
 type SummaryProps = {
   readonly mission: Mission;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { missionQuery, parseMission } from "@/features/planner/mission";
+import { missionQuery, parseMission } from "@/domain/mission";
 import { guessCountry } from "./countries";
 import { type Draft, emptyGuest, type GuestDetails } from "./form";
 

@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { type Departure, type ReservationInput, reservationFields } from "@/contracts";
-import { type Mission, partyOf, suiteOf, tierOf } from "@/features/planner/mission";
-import type { CatalogIds } from "@/features/planner/useManifest";
+import { type Mission, partyOf, suiteOf, tierOf } from "@/domain/mission";
+import type { CatalogIds } from "@/domain/useManifest";
 import { findCountry } from "./countries";
 import { type StepId, stepIds } from "./steps";
 

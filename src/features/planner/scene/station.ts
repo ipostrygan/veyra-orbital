@@ -1,4 +1,4 @@
-import type { SuiteId } from "../mission";
+import type { SuiteId } from "@/domain/mission";
 
 type Triple = readonly [number, number, number];
 

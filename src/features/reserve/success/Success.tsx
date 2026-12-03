@@ -5,7 +5,7 @@ import type { Reservation } from "@/contracts";
 import { CtaButton, CtaLink } from "@/components/ui/CtaLink";
 import { Label, LiveDot } from "@/components/ui/Label";
 import { MaskText } from "@/components/ui/MaskText";
-import { formatLaunchDay, formatUsd } from "@/features/planner/mission";
+import { formatLaunchDay, formatUsd } from "@/domain/mission";
 import { downloadCalendar } from "../ics";
 import { SuccessPlanet } from "./SuccessPlanet";
 

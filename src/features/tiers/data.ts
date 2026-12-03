@@ -1,5 +1,5 @@
 import type { Tier as ApiTier } from "@/contracts";
-import { seededRates, type TierId, tiers } from "@/features/planner/mission";
+import { seededRates, type TierId, tiers } from "@/domain/mission";
 
 /** What a card shows from the API: the stay's length and its price per guest. */
 export type MissionFigures = Pick<ApiTier, "nights" | "priceFromUsd">;
@@ -56,7 +56,7 @@ export const missionStories: readonly MissionStory[] = [
 ];
 
 /**
- * The same figures as `supabase/seed.sql` (via the planner's rates). The
+ * The same figures as `supabase/seed.sql` (via `seededRates` in the mission model). The
  * cards render with these, then take GET /api/tiers once the section is
  * near, so the layout never waits and still reads if the API is down.
  */

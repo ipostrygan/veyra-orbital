@@ -8,7 +8,7 @@ import { useLowEndDevice } from "@/hooks/useLowEndDevice";
 import { useNearView } from "@/hooks/useNearView";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/cn";
-import { describeMission, type Mission, suiteOf } from "./mission";
+import { describeMission, type Mission, suiteOf } from "@/domain/mission";
 import { formatLatLon, landingSite, launchSite } from "./orbit";
 import { OrbitChart } from "./OrbitChart";
 import { PlannerHud } from "./PlannerHud";

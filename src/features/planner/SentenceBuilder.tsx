@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { experiences, type Mission, parties, seasons, type Slot, suites } from "./mission";
+import { experiences, type Mission, parties, seasons, type Slot, suites } from "@/domain/mission";
 
 type Option = { readonly id: string; readonly phrase: string };
 

@@ -7,12 +7,12 @@ import { IndexLabel, Label, LiveDot } from "@/components/ui/Label";
 import { MaskText } from "@/components/ui/MaskText";
 import { useFadeUp } from "@/hooks/useFadeUp";
 import { useNearView } from "@/hooks/useNearView";
-import { defaultMission, type Mission, type Slot, withChoice } from "./mission";
+import { defaultMission, type Mission, type Slot, withChoice } from "@/domain/mission";
 import { MissionQuote } from "./MissionQuote";
 import { PlannerVisual } from "./PlannerVisual";
 import type { View } from "./scene/views";
 import { SentenceBuilder } from "./SentenceBuilder";
-import { useManifest } from "./useManifest";
+import { useManifest } from "@/domain/useManifest";
 
 /** Which slots move the camera: the suite flies to the station, the launch window back to the route. */
 const viewForSlot: Partial<Record<Slot, View>> = { suite: "station", season: "route" };

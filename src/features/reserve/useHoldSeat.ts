@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Reservation } from "@/contracts";
 import { createReservation } from "@/lib/api";
-import type { Manifest } from "@/features/planner/useManifest";
+import type { Manifest } from "@/domain/useManifest";
 import { earliestStep, fromServerFields, toReservationInput, validateStep } from "./form";
 import type { ReservationForm } from "./useReservation";
 

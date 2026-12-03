@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { IndexLabel, Label, LiveDot } from "@/components/ui/Label";
 import { MaskText } from "@/components/ui/MaskText";
-import { tiers } from "@/features/planner/mission";
+import { tiers } from "@/domain/mission";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 import { ConsentBanner } from "./ConsentBanner";

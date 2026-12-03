@@ -14,8 +14,8 @@ import {
   suites,
   tierOf,
   tiers,
-} from "@/features/planner/mission";
-import type { CatalogIds } from "@/features/planner/useManifest";
+} from "@/domain/mission";
+import type { CatalogIds } from "@/domain/useManifest";
 import { missionStories } from "@/features/tiers/data";
 import { type Picture, suiteSpecs, tierPictures } from "../catalog";
 import { FieldMessages } from "../Field";

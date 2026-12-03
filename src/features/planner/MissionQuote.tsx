@@ -21,7 +21,7 @@ import {
   seasonOf,
   suiteOf,
   tierOf,
-} from "./mission";
+} from "@/domain/mission";
 
 type MissionQuoteProps = {
   readonly mission: Mission;

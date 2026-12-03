@@ -4,7 +4,7 @@ import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { type BufferGeometry, type Group, Matrix4, type Mesh, MeshStandardMaterial } from "three";
 import { ACCENT } from "@/components/three/earth/shaders";
-import type { SuiteId } from "../mission";
+import type { SuiteId } from "@/domain/mission";
 import { type SuiteModule, suiteModules } from "./station";
 import type { Track } from "./track";
 
