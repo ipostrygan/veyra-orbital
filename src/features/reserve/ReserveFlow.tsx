@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { missionQuery, type PartyId, partyOf, quoteMission, seasonOf } from "@/domain/mission";
+import { type PartyId, partyOf, quoteMission, seasonOf } from "@/domain/mission";
 import { useManifest } from "@/domain/useManifest";
 import { useHydrated } from "@/hooks/useHydrated";
 import { ReserveSkeleton } from "./ReserveSkeleton";
@@ -14,7 +14,7 @@ import { CabinStep } from "./steps/CabinStep";
 import { ConfirmStep } from "./steps/ConfirmStep";
 import { DateStep } from "./steps/DateStep";
 import { GuestsStep } from "./steps/GuestsStep";
-import { formatStepIndex, STEP_PARAM, type StepId, stepAt, stepIndex, steps } from "./steps";
+import { formatStepIndex, stepAt, stepHref, stepIndex, steps } from "./steps";
 import { HeldReservation } from "./success/HeldReservation";
 import { Success } from "./success/Success";
 import { MobileSummary, SummaryCard } from "./Summary";
@@ -55,7 +55,6 @@ function Flow() {
   const quote = quoteMission(draft.mission, manifest.rates);
   const departure = manifest.departures?.find((candidate) => candidate.id === draft.departureId) ?? null;
   const departuresLoading = manifest.departures === null && manifest.status !== "failed";
-  const hrefFor = (target: StepId) => `?${missionQuery(draft.mission)}&${STEP_PARAM}=${target}`;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -136,7 +135,6 @@ function Flow() {
                 guest={draft.guest}
                 quote={quote}
                 status={hold.status}
-                hrefFor={hrefFor}
                 onEdit={form.goTo}
                 onRetry={() => void hold.submit()}
               />
@@ -152,7 +150,7 @@ function Flow() {
           >
             {step === "date" ? null : (
               <a
-                href={hrefFor(stepAt(stepIndex(step) - 1).id)}
+                href={stepHref(draft.mission, stepAt(stepIndex(step) - 1).id)}
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
                   event.preventDefault();

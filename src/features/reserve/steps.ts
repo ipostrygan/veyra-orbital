@@ -1,3 +1,5 @@
+import { type Mission, missionQuery } from "@/domain/mission";
+
 /**
  * The four steps of /reserve, in order. The id is what `?step=` holds, so
  * a reload, the back button or a shared link reopens the same step.
@@ -23,6 +25,10 @@ export const isStepId = (value: string | null): value is StepId =>
 export const parseStep = (value: string | null): StepId => (isStepId(value) ? value : "date");
 
 export const stepIndex = (id: StepId): number => stepIds.indexOf(id);
+
+/** `?tier=…&suite=…&party=…&season=…&experience=…&step=…`: one step of this mission, as a link. */
+export const stepHref = (mission: Mission, step: StepId): string =>
+  `?${missionQuery(mission)}&${STEP_PARAM}=${step}`;
 
 export const stepAt = (index: number): Step => steps[Math.min(Math.max(index, 0), steps.length - 1)] ?? steps[0];
 

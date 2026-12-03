@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { experienceOf, formatPrice, type Mission, partyOf, type Quote, suiteOf, tierOf } from "@/domain/mission";
 import { findCountry } from "../countries";
 import { type GuestDetails, fullPhone } from "../form";
-import { formatStepIndex, type StepId, steps } from "../steps";
+import { formatStepIndex, type StepId, stepHref, steps } from "../steps";
 import type { HoldStatus } from "../useHoldSeat";
 
 type ConfirmStepProps = {
@@ -18,7 +18,6 @@ type ConfirmStepProps = {
   readonly guest: GuestDetails;
   readonly quote: Quote;
   readonly status: HoldStatus;
-  readonly hrefFor: (step: StepId) => string;
   readonly onEdit: (step: StepId) => void;
   readonly onRetry: () => void;
 };
@@ -47,7 +46,6 @@ export function ConfirmStep({
   guest,
   quote,
   status,
-  hrefFor,
   onEdit,
   onRetry,
 }: ConfirmStepProps) {
@@ -58,7 +56,7 @@ export function ConfirmStep({
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-col">
-        <Review step="date" hrefFor={hrefFor} onEdit={onEdit}>
+        <Review step="date" mission={mission} onEdit={onEdit}>
           {departure ? (
             <>
               <Row term="Flight" value={`${departure.code} · ${day.format(new Date(departure.launchDate))}`} />
@@ -71,12 +69,12 @@ export function ConfirmStep({
             <Row term="Flight" value="Choose a date" />
           )}
         </Review>
-        <Review step="cabin" hrefFor={hrefFor} onEdit={onEdit}>
+        <Review step="cabin" mission={mission} onEdit={onEdit}>
           <Row term="Mission" value={`${tier.name} · ${tier.nights} nights`} />
           <Row term="Suite" value={suiteOf(mission).name} />
           <Row term="Experience" value={experienceOf(mission).name} />
         </Review>
-        <Review step="guests" hrefFor={hrefFor} onEdit={onEdit}>
+        <Review step="guests" mission={mission} onEdit={onEdit}>
           <Row term="Guests" value={guests === 1 ? "One" : "Two"} />
           <Row term="Lead guest" value={guest.fullName} />
           <Row term="Email" value={guest.email} />
@@ -157,13 +155,13 @@ function Ellipsis() {
 
 type ReviewProps = {
   readonly step: StepId;
-  readonly hrefFor: (step: StepId) => string;
+  readonly mission: Mission;
   readonly onEdit: (step: StepId) => void;
   readonly children: ReactNode;
 };
 
 /** One step's answers, with an Edit link that is a real link (so it opens in a new tab too). */
-function Review({ step, hrefFor, onEdit, children }: ReviewProps) {
+function Review({ step, mission, onEdit, children }: ReviewProps) {
   const title = steps.find((candidate) => candidate.id === step)?.title ?? step;
   const edit = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -178,7 +176,7 @@ function Review({ step, hrefFor, onEdit, children }: ReviewProps) {
           <span className="font-serif text-2xl italic">{title}</span>
         </h3>
         <a
-          href={hrefFor(step)}
+          href={stepHref(mission, step)}
           onClick={edit}
           className="label-mono rounded-xs text-fg-muted underline decoration-hairline-strong underline-offset-4 transition-colors duration-500 hover:text-fg hover:decoration-fg active:text-fg-subtle"
         >

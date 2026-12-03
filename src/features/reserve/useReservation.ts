@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBoard, departuresIn, missionQuery, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
+import { canBoard, departuresIn, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
 import type { Manifest } from "@/domain/useManifest";
 import {
   type Draft,
@@ -19,11 +19,7 @@ import {
   validateStep,
 } from "./form";
 import { type Attempt, clearDraft, loadDraft, saveDraft } from "./storage";
-import { parseStep, STEP_PARAM, type StepId, stepAt, stepIndex } from "./steps";
-
-/** `?tier=…&suite=…&party=…&season=…&experience=…&step=…` */
-const queryFor = (draft: Draft, step: StepId): string =>
-  `?${missionQuery(draft.mission)}&${STEP_PARAM}=${step}`;
+import { parseStep, STEP_PARAM, type StepId, stepAt, stepHref, stepIndex } from "./steps";
 
 const isEmpty = (value: string | boolean): boolean => (typeof value === "string" ? value.trim() === "" : !value);
 
@@ -74,7 +70,7 @@ export function useReservation(manifest: Manifest) {
   // Keep the URL true to the step and mission without adding history entries.
   useEffect(() => {
     if (held) return;
-    const query = queryFor(draft, step);
+    const query = stepHref(draft.mission, step);
     if (window.location.search !== query) window.history.replaceState(null, "", query);
   }, [draft, step, held]);
 
@@ -121,7 +117,7 @@ export function useReservation(manifest: Manifest) {
   const goTo = useCallback(
     (target: StepId) => {
       if (target === step) return;
-      window.history.pushState(null, "", queryFor(draft, target));
+      window.history.pushState(null, "", stepHref(draft.mission, target));
     },
     [draft, step],
   );
