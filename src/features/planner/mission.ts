@@ -36,17 +36,37 @@ export const experiences = [
   { id: "silence", phrase: "total silence", name: "Total silence", priceUsd: 350_000, perGuest: false },
 ] as const;
 
+/**
+ * The packaged missions. A tier sets the stay's length and price per guest,
+ * and may include a suite and an experience, which then cost nothing extra
+ * (the database waives the included cabin's supplement the same way).
+ */
+export const tiers = [
+  { id: "orbit", name: "Orbit", nights: 7, suite: null, experience: null },
+  { id: "apogee", name: "Apogee", nights: 7, suite: "window", experience: "spacewalk" },
+  { id: "zenith", name: "Zenith", nights: 10, suite: "deck", experience: null },
+] as const satisfies readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly nights: number;
+  readonly suite: (typeof suites)[number]["id"] | null;
+  readonly experience: (typeof experiences)[number]["id"] | null;
+}[];
+
+export type Tier = (typeof tiers)[number];
 export type Suite = (typeof suites)[number];
 export type Party = (typeof parties)[number];
 export type Season = (typeof seasons)[number];
 export type Experience = (typeof experiences)[number];
 
+export type TierId = Tier["id"];
 export type SuiteId = Suite["id"];
 export type PartyId = Party["id"];
 export type SeasonId = Season["id"];
 export type ExperienceId = Experience["id"];
 
 export type Mission = {
+  readonly tier: TierId;
   readonly suite: SuiteId;
   readonly party: PartyId;
   readonly season: SeasonId;
@@ -56,6 +76,7 @@ export type Mission = {
 export type Slot = keyof Mission;
 
 export const defaultMission: Mission = {
+  tier: "orbit",
   suite: "dome",
   party: "2",
   season: "autumn-2031",
@@ -67,6 +88,7 @@ const ids = <T extends readonly { readonly id: string }[]>(options: T) =>
 
 /** A value that isn't one of the options falls back to the default, so a stale link still opens. */
 const missionSchema = z.object({
+  tier: z.enum(ids(tiers)).catch(defaultMission.tier),
   suite: z.enum(ids(suites)).catch(defaultMission.suite),
   party: z.enum(ids(parties)).catch(defaultMission.party),
   season: z.enum(ids(seasons)).catch(defaultMission.season),
@@ -75,20 +97,31 @@ const missionSchema = z.object({
 
 type SearchParamsLike = { get(name: string): string | null };
 
-/** Reads a mission from /reserve?suite=…&party=…&season=…&experience=… */
+/**
+ * Reads a mission from /reserve?tier=…&suite=…&party=…&season=…&experience=…
+ * A tier fills in the suite and experience it includes unless the link names them.
+ */
 export function parseMission(params: SearchParamsLike): Mission {
+  const tier = tierOf({ tier: missionSchema.shape.tier.parse(params.get("tier") ?? undefined) });
   return missionSchema.parse({
-    suite: params.get("suite") ?? undefined,
+    tier: tier.id,
+    suite: params.get("suite") ?? tier.suite ?? undefined,
     party: params.get("party") ?? undefined,
     season: params.get("season") ?? undefined,
-    experience: params.get("experience") ?? undefined,
+    experience: params.get("experience") ?? tier.experience ?? undefined,
   });
 }
 
-/** The mission with one slot changed; an id that isn't an option of that slot changes nothing. */
+/**
+ * The mission with one slot changed; an id that isn't an option of that slot
+ * changes nothing. Choosing a tier also chooses what it includes.
+ */
 export function withChoice(mission: Mission, slot: Slot, id: string): Mission {
   const next = missionSchema.parse({ ...mission, [slot]: id });
-  return next[slot] === id ? next : mission;
+  if (next[slot] !== id) return mission;
+  if (slot !== "tier") return next;
+  const tier = tierOf(next);
+  return { ...next, suite: tier.suite ?? next.suite, experience: tier.experience ?? next.experience };
 }
 
 /** The query string /reserve reads back with `parseMission`. Same keys as the planner's form fields. */
@@ -102,14 +135,15 @@ const find = <T extends { readonly id: string }>(options: readonly T[], id: stri
   return option;
 };
 
+export const tierOf = (mission: Pick<Mission, "tier">): Tier => find(tiers, mission.tier);
 export const suiteOf = (mission: Mission): Suite => find(suites, mission.suite);
 export const partyOf = (mission: Mission): Party => find(parties, mission.party);
 export const seasonOf = (mission: Mission): Season => find(seasons, mission.season);
 export const experienceOf = (mission: Mission): Experience => find(experiences, mission.experience);
 
-/** "Dome suite for two, autumn 2031, with a sunrise ritual." */
+/** "Orbit: dome suite for two, autumn 2031, with a sunrise ritual." */
 export function describeMission(mission: Mission): string {
-  return `${suiteOf(mission).name} for ${partyOf(mission).phrase}, ${seasonOf(mission).phrase}, with ${experienceOf(mission).phrase}.`;
+  return `${tierOf(mission).name}: ${suiteOf(mission).name.toLowerCase()} for ${partyOf(mission).phrase}, ${seasonOf(mission).phrase}, with ${experienceOf(mission).phrase}.`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -118,16 +152,14 @@ export function describeMission(mission: Mission): string {
 
 /** The figures a quote needs. The API owns them; `seededRates` mirrors supabase/seed.sql. */
 export type Rates = {
-  /** The Orbit tier, per guest: every planned mission starts from it. */
-  readonly stayPerGuestUsd: number;
+  /** Each tier's stay, per guest. Null: priced on request. */
+  readonly tierPerGuestUsd: Readonly<Record<TierId, number | null>>;
   /** Cabin supplement, once per reservation, by cabin slug. */
   readonly suiteSupplementUsd: Readonly<Record<Suite["cabinSlug"], number>>;
 };
 
-export const STAY_TIER_SLUG = "orbit";
-
 export const seededRates: Rates = {
-  stayPerGuestUsd: 4_800_000,
+  tierPerGuestUsd: { orbit: 2_400_000, apogee: 4_900_000, zenith: null },
   suiteSupplementUsd: {
     "cupola-residence": 2_400_000,
     "horizon-suite": 1_100_000,
@@ -137,28 +169,52 @@ export const seededRates: Rates = {
 
 export type Quote = {
   readonly guests: number;
-  readonly stayUsd: number;
+  readonly nights: number;
+  /** Null when the tier is priced on request, and then so is the total. */
+  readonly stayUsd: number | null;
+  /** Zero when the tier includes the suite. */
   readonly suiteUsd: number;
+  /** Zero when the tier includes the experience, or it is free. */
   readonly experienceUsd: number;
-  readonly totalUsd: number;
+  readonly totalUsd: number | null;
 };
 
 /**
  * Stay and suite are what the reservations API will charge (tier price per
- * guest plus the cabin supplement); the experience is added on top.
+ * guest, plus the cabin supplement unless the tier includes that cabin);
+ * the experience is added on top unless the tier includes it.
  */
 export function quoteMission(mission: Mission, rates: Rates): Quote {
   const { guests } = partyOf(mission);
+  const tier = tierOf(mission);
   const experience = experienceOf(mission);
-  const stayUsd = rates.stayPerGuestUsd * guests;
-  const suiteUsd = rates.suiteSupplementUsd[suiteOf(mission).cabinSlug];
-  const experienceUsd = experience.perGuest ? experience.priceUsd * guests : experience.priceUsd;
-  return { guests, stayUsd, suiteUsd, experienceUsd, totalUsd: stayUsd + suiteUsd + experienceUsd };
+  const perGuest = rates.tierPerGuestUsd[tier.id];
+  const stayUsd = perGuest === null ? null : perGuest * guests;
+  const suiteUsd = tier.suite === mission.suite ? 0 : rates.suiteSupplementUsd[suiteOf(mission).cabinSlug];
+  const experienceUsd =
+    tier.experience === mission.experience ? 0 : experience.perGuest ? experience.priceUsd * guests : experience.priceUsd;
+  const totalUsd = stayUsd === null ? null : stayUsd + suiteUsd + experienceUsd;
+  return { guests, nights: tier.nights, stayUsd, suiteUsd, experienceUsd, totalUsd };
 }
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usdCompact = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 export const formatUsd = (amount: number): string => usd.format(amount);
+
+/** "$2.4M". */
+export const formatUsdCompact = (amount: number): string => usdCompact.format(amount);
+
+/** A price that may be on request. */
+export const formatPrice = (amount: number | null): string => (amount === null ? "On request" : usd.format(amount));
+
+/** A quote line added on top: "Included" when it costs nothing. */
+export const formatSupplement = (amount: number): string => (amount === 0 ? "Included" : `+${usd.format(amount)}`);
 
 /* ------------------------------------------------------------------ */
 /* Departures                                                          */

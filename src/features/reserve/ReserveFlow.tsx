@@ -12,7 +12,8 @@ import {
   departuresIn,
   describeMission,
   experienceOf,
-  formatUsd,
+  formatPrice,
+  formatSupplement,
   type Mission,
   missionQuery,
   parseMission,
@@ -21,6 +22,7 @@ import {
   seasonOf,
   type Slot,
   suiteOf,
+  tierOf,
   withChoice,
 } from "@/features/planner/mission";
 import { SentenceBuilder } from "@/features/planner/SentenceBuilder";
@@ -28,6 +30,7 @@ import { useManifest } from "@/features/planner/useManifest";
 import { Confirmation } from "./Confirmation";
 import { DeparturePicker } from "./DeparturePicker";
 import { Field, fieldControl } from "./Field";
+import { TierPicker } from "./TierPicker";
 
 type Status =
   | { readonly kind: "editing" }
@@ -60,6 +63,7 @@ export function ReserveFlow() {
   const season = seasonOf(mission);
   const suite = suiteOf(mission);
   const experience = experienceOf(mission);
+  const tier = tierOf(mission);
   const quote = quoteMission(mission, rates);
   const maxGuests = ids?.maxGuests[suite.cabinSlug] ?? Infinity;
 
@@ -89,10 +93,15 @@ export function ReserveFlow() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status.kind === "sending") return;
-    if (!ids || !chosen) {
+    const tierId = ids?.tierIds[tier.id];
+    if (!ids || !tierId || !chosen) {
       setStatus({
         kind: "failed",
-        message: !ids ? "We couldn't reach the manifest. Try again in a moment." : "Choose a departure.",
+        message: !ids
+          ? "We couldn't reach the manifest. Try again in a moment."
+          : !tierId
+            ? `${tier.name} isn't on the manifest yet. Choose another mission.`
+            : "Choose a departure.",
         fields: {},
       });
       return;
@@ -105,7 +114,7 @@ export function ReserveFlow() {
       {
         departureId: chosen.id,
         cabinTypeId: ids.cabinIds[suite.cabinSlug],
-        tierId: ids.tierId,
+        tierId,
         guests,
         fullName: text(data, "fullName"),
         email: text(data, "email"),
@@ -140,6 +149,7 @@ export function ReserveFlow() {
         <Label tone="muted" id="mission-title">
           Your mission
         </Label>
+        <TierPicker value={tier.id} onChange={(id) => choose("tier", id)} />
         <SentenceBuilder mission={mission} onChange={choose} className="max-w-[24ch] md:max-w-[30ch]" />
         {guests > maxGuests ? (
           <p className="label-mono text-accent">
@@ -221,20 +231,22 @@ export function ReserveFlow() {
         <aside aria-label="Summary" className="lg:col-span-4 lg:col-start-9">
           <div className="flex flex-col gap-6 border-t border-hairline-strong pt-6 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
             <Label tone="muted">Estimate</Label>
-            <p className="text-display-md font-medium tabular-nums">{formatUsd(quote.totalUsd)}</p>
+            <p className="text-display-md font-medium tabular-nums">{formatPrice(quote.totalUsd)}</p>
             <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1.5">
-              <dt className="label-mono text-fg-subtle">Stay · {guests} × 7 nights</dt>
-              <dd className="label-mono text-right text-fg-muted tabular-nums">{formatUsd(quote.stayUsd)}</dd>
+              <dt className="label-mono text-fg-subtle">
+                {tier.name} · {guests} × {quote.nights} nights
+              </dt>
+              <dd className="label-mono text-right text-fg-muted tabular-nums">{formatPrice(quote.stayUsd)}</dd>
               <dt className="label-mono text-fg-subtle">{suite.name}</dt>
-              <dd className="label-mono text-right text-fg-muted tabular-nums">+{formatUsd(quote.suiteUsd)}</dd>
+              <dd className="label-mono text-right text-fg-muted tabular-nums">{formatSupplement(quote.suiteUsd)}</dd>
               <dt className="label-mono text-fg-subtle">{experience.name}</dt>
               <dd className="label-mono text-right text-fg-muted tabular-nums">
-                {quote.experienceUsd === 0 ? "Included" : `+${formatUsd(quote.experienceUsd)}`}
+                {formatSupplement(quote.experienceUsd)}
               </dd>
             </dl>
             <p className="text-sm leading-relaxed text-fg-muted">
-              Nothing is charged today. Your place is held while the concierge confirms your flight and{" "}
-              {experience.name.toLowerCase()}.
+              Nothing is charged today. Your place is held while the concierge confirms your flight
+              {quote.totalUsd === null ? ", your price" : ""} and {experience.name.toLowerCase()}.
             </p>
 
             {status.kind === "failed" ? (
@@ -247,7 +259,8 @@ export function ReserveFlow() {
               {sending ? "Reserving…" : "Request reservation"}
             </CtaButton>
             <p id="mission-summary" className="sr-only">
-              {describeMission(mission)} {formatUsd(quote.totalUsd)} in total.
+              {describeMission(mission)}{" "}
+              {quote.totalUsd === null ? "Priced on request." : `${formatPrice(quote.totalUsd)} in total.`}
             </p>
           </div>
         </aside>

@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import type { CabinType, Departure, Tier } from "@/contracts";
 import { getCabinTypes, getDepartures, getTiers } from "@/lib/api";
-import { type Rates, STAY_TIER_SLUG, type Suite, seededRates, suites } from "./mission";
+import { type Rates, type Suite, seededRates, suites, type TierId, tiers as missionTiers } from "./mission";
 
 /** The ids a reservation is made with; null until the API has answered. */
 export type CatalogIds = {
-  readonly tierId: string;
+  /** By tier slug. A tier the API didn't list is missing, and can't be booked. */
+  readonly tierIds: Readonly<Partial<Record<TierId, string>>>;
   readonly cabinIds: Readonly<Record<Suite["cabinSlug"], string>>;
   /** Most guests each suite takes. */
   readonly maxGuests: Readonly<Record<Suite["cabinSlug"], number>>;
@@ -26,24 +27,32 @@ const seeded: Manifest = { rates: seededRates, ids: null, departures: null, live
 
 /** Seeded rates with whatever the API returned laid over them. */
 function toRates(tiers: readonly Tier[] | null, cabins: readonly CabinType[] | null): Rates {
-  const stay = tiers?.find((tier) => tier.slug === STAY_TIER_SLUG)?.priceFromUsd;
+  const perGuest = { ...seededRates.tierPerGuestUsd };
+  for (const { id } of missionTiers) {
+    const tier = tiers?.find((candidate) => candidate.slug === id);
+    if (tier) perGuest[id] = tier.priceFromUsd;
+  }
   const supplement = { ...seededRates.suiteSupplementUsd };
   for (const suite of suites) {
     const cabin = cabins?.find((candidate) => candidate.slug === suite.cabinSlug);
     if (cabin) supplement[suite.cabinSlug] = cabin.priceModifierUsd;
   }
-  return { stayPerGuestUsd: stay ?? seededRates.stayPerGuestUsd, suiteSupplementUsd: supplement };
+  return { tierPerGuestUsd: perGuest, suiteSupplementUsd: supplement };
 }
 
-/** Ids for the stay tier and the three suites, if the API listed all of them. */
+/** Ids for the tiers and the three suites, if the API listed the suites and at least one tier. */
 function toIds(tiers: readonly Tier[] | null, cabins: readonly CabinType[] | null): CatalogIds | null {
-  const tier = tiers?.find((candidate) => candidate.slug === STAY_TIER_SLUG);
+  const tierIds: Partial<Record<TierId, string>> = {};
+  for (const { id } of missionTiers) {
+    const tier = tiers?.find((candidate) => candidate.slug === id);
+    if (tier) tierIds[id] = tier.id;
+  }
   const matched = suites.map((suite) => cabins?.find((cabin) => cabin.slug === suite.cabinSlug));
-  if (!tier || matched.some((cabin) => !cabin)) return null;
+  if (Object.keys(tierIds).length === 0 || matched.some((cabin) => !cabin)) return null;
   const found = matched.filter((cabin): cabin is CabinType => cabin !== undefined);
   const bySlug = <T,>(pick: (cabin: CabinType) => T) =>
     Object.fromEntries(found.map((cabin) => [cabin.slug, pick(cabin)])) as Record<Suite["cabinSlug"], T>;
-  return { tierId: tier.id, cabinIds: bySlug((cabin) => cabin.id), maxGuests: bySlug((cabin) => cabin.maxGuests) };
+  return { tierIds, cabinIds: bySlug((cabin) => cabin.id), maxGuests: bySlug((cabin) => cabin.maxGuests) };
 }
 
 /**

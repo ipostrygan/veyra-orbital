@@ -10,6 +10,8 @@ import {
   describeMission,
   experienceOf,
   formatLaunchDay,
+  formatPrice,
+  formatSupplement,
   formatUsd,
   type Mission,
   partyOf,
@@ -18,6 +20,7 @@ import {
   type Season,
   seasonOf,
   suiteOf,
+  tierOf,
 } from "./mission";
 
 type MissionQuoteProps = {
@@ -40,22 +43,22 @@ export function MissionQuote({ mission, rates, departures }: MissionQuoteProps) 
   const { guests } = partyOf(mission);
 
   const lines = [
-    { label: `Stay · ${guests} × 7 nights`, value: formatUsd(quote.stayUsd) },
-    { label: suite.name, value: `+${formatUsd(quote.suiteUsd)}` },
-    { label: experience.name, value: quote.experienceUsd === 0 ? "Included" : `+${formatUsd(quote.experienceUsd)}` },
+    { label: `${tierOf(mission).name} · ${guests} × ${quote.nights} nights`, value: formatPrice(quote.stayUsd) },
+    { label: suite.name, value: formatSupplement(quote.suiteUsd) },
+    { label: experience.name, value: formatSupplement(quote.experienceUsd) },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       {/* The rolling figure is visual; this is what a screen reader hears, once, after each change. */}
       <p className="sr-only" aria-live="polite">
-        {`${describeMission(mission)} ${formatUsd(quote.totalUsd)} in total.`}
+        {`${describeMission(mission)} ${quote.totalUsd === null ? "Priced on request." : `${formatUsd(quote.totalUsd)} in total.`}`}
       </p>
 
       <div className="flex flex-col gap-3">
         <Label tone="muted">Your mission · estimate</Label>
         <p aria-hidden className="text-display-md font-medium tabular-nums">
-          <CountTo value={quote.totalUsd} format={formatRolling} />
+          {quote.totalUsd === null ? "On request" : <CountTo value={quote.totalUsd} format={formatRolling} />}
         </p>
       </div>
 

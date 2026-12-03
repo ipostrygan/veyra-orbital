@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * /reserve?suite=…&party=…&season=…&experience=…, opened from the planner.
+ * /reserve?tier=…&suite=…&party=…&season=…&experience=…, opened from the
+ * planner or a mission card.
  * The shell is static; the flow reads the query in the browser, inside
  * Suspense, so the page still prerenders.
  */
