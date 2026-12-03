@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { LIMB_TOP } from "./config";
+import { LIMB_TOP } from "@/components/three/planet/config";
 
 /**
  * Sunrise on the planet's limb: the sun sits just behind it in the first

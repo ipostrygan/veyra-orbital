@@ -4,7 +4,7 @@ import { useCallback, useRef } from "react";
 import { registerIntroAsset, settleIntroAsset, trackIntroAsset } from "@/features/intro/introAssets";
 import { introPlayed, onIntroLaunch } from "@/features/intro/introStore";
 import { deferInContext, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { LIMB_TOP } from "./config";
+import { LIMB_TOP } from "@/components/three/planet/config";
 
 const SCENE_CHUNK = "hero-scene-chunk";
 const SCENE_FRAME = "hero-scene-frame";

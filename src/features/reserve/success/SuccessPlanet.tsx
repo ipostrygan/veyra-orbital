@@ -8,10 +8,10 @@ import { useLowEndDevice } from "@/hooks/useLowEndDevice";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/cn";
 import { gsap } from "@/lib/gsap";
-import { LIMB_TOP } from "@/features/hero/config";
+import { LIMB_TOP } from "@/components/three/planet/config";
 
 // The hero's own scene: the same Earth, atmosphere, stars and orbit with its orange station.
-const PlanetScene = dynamic(() => import("@/features/hero/scene/PlanetScene"), { ssr: false, loading: () => null });
+const PlanetScene = dynamic(() => import("@/components/three/planet/PlanetScene"), { ssr: false, loading: () => null });
 
 /** Seconds for the planet to climb back to the horizon. */
 const RISE = 2.8;

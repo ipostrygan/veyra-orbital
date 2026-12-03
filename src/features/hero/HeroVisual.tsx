@@ -10,7 +10,7 @@ import { HorizonLight } from "./HorizonLight";
 import { useHorizonHandoff } from "./useHorizonHandoff";
 
 /** One loader, shared by next/dynamic and the intro's progress tracking. */
-const loadPlanetScene = () => import("./scene/PlanetScene");
+const loadPlanetScene = () => import("@/components/three/planet/PlanetScene");
 
 const PlanetScene = dynamic(loadPlanetScene, { ssr: false, loading: () => null });
 

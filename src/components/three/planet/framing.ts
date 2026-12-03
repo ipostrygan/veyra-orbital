@@ -1,5 +1,5 @@
 import { MathUtils, type Vector3 } from "three";
-import { LIMB_TOP } from "../config";
+import { LIMB_TOP } from "./config";
 
 const deg = MathUtils.degToRad;
 
