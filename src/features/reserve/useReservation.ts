@@ -1,63 +1,46 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBoard, departuresIn, findDeparture, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import type { Slot } from "@/domain/mission";
 import type { Manifest } from "@/domain/useManifest";
 import { prefersReducedMotion } from "@/lib/motion";
 import {
-  type Draft,
   type FieldName,
   type FormErrors,
   fieldId,
-  firstErrorField,
   firstIncompleteStep,
   type GuestDetails,
   type GuestField,
   noContext,
   type ValidationContext,
-  validateField,
   validateStep,
 } from "./form";
+import { draftOf, initialState, type Live, reservationReducer } from "./reservationState";
 import { type Attempt, clearDraft, loadDraft, saveDraft } from "./storage";
 import { parseStep, STEP_PARAM, type StepId, stepAt, stepHref, stepIndex } from "./steps";
-
-const isEmpty = (value: string | boolean): boolean => (typeof value === "string" ? value.trim() === "" : !value);
 
 /**
  * The reservation being filled in: the draft, its errors and the current
  * step. The URL holds the step (pushState, so Back walks the steps) and the
- * mission; the draft is mirrored to sessionStorage on every change.
+ * mission; the draft is mirrored to sessionStorage on every change. The
+ * state itself is `reservationReducer`; the callbacks here only dispatch,
+ * so typing in a field doesn't remake them.
  */
 export function useReservation(manifest: Manifest) {
   const params = useSearchParams();
-  const [initial] = useState(() => loadDraft(params));
-  const [chosen, setDraft] = useState<Draft>(initial.draft);
-  const [attempt, setAttempt] = useState<Attempt | null>(initial.attempt);
-  const [errors, setErrors] = useState<FormErrors>({});
-  /** Flights the API refused while booking: marked on step 1, never offered again this visit. */
-  const [unavailable, setUnavailable] = useState<Readonly<Record<string, string>>>({});
-  const [focusTarget, setFocusTarget] = useState<{ readonly field: FieldName } | null>(null);
+  const [state, dispatch] = useReducer(reservationReducer, params, (initial) => {
+    const { draft, attempt } = loadDraft(initial);
+    return initialState(draft, attempt);
+  });
+  const { attempt, errors, unavailable, focus } = state;
 
-  // Until the visitor picks a flight, the first one in the planned season
-  // that can take the party is picked for them. Derived, not stored, so it
-  // follows the season and the seats; once the API has refused a flight
-  // nothing is picked silently again.
-  const declined = Object.keys(unavailable).length > 0;
-  const suggested = useMemo(() => {
-    if (chosen.departureId || declined || !manifest.departures) return null;
-    const { guests } = partyOf(chosen.mission);
-    return departuresIn(seasonOf(chosen.mission), manifest.departures).find((departure) => canBoard(departure, guests))?.id ?? null;
-  }, [chosen.departureId, chosen.mission, declined, manifest.departures]);
-  const draft = useMemo(
-    () => (suggested ? { ...chosen, departureId: suggested } : chosen),
-    [chosen, suggested],
+  const live: Live = useMemo(
+    () => ({ departures: manifest.departures, ids: manifest.ids }),
+    [manifest.departures, manifest.ids],
   );
-
-  const context: ValidationContext = useMemo(
-    () => ({ departures: manifest.departures, ids: manifest.ids, unavailable }),
-    [manifest.departures, manifest.ids, unavailable],
-  );
+  const draft = useMemo(() => draftOf(state, live.departures), [state, live.departures]);
+  const context: ValidationContext = useMemo(() => ({ ...live, unavailable }), [live, unavailable]);
 
   // The step asked for, unless an earlier one is incomplete: a deep link to
   // ?step=confirm with an empty draft opens the first step that needs work.
@@ -73,7 +56,7 @@ export function useReservation(manifest: Manifest) {
     if (held) return;
     const query = stepHref(draft.mission, step);
     if (window.location.search !== query) window.history.replaceState(null, "", query);
-  }, [draft, step, held]);
+  }, [draft.mission, step, held]);
 
   // Once the seat is held the draft is cleared, and must not be written back.
   const finished = useRef(false);
@@ -91,84 +74,38 @@ export function useReservation(manifest: Manifest) {
   // field. If the error is on another step, it waits for that step to mount.
   const focused = useRef<object | null>(null);
   useEffect(() => {
-    if (!focusTarget || focused.current === focusTarget) return;
-    const control = document.getElementById(fieldId(focusTarget.field));
+    if (!focus || focused.current === focus) return;
+    const control = document.getElementById(fieldId(focus.field));
     if (!control) return;
-    focused.current = focusTarget;
+    focused.current = focus;
     control.focus({ preventScroll: true });
     control.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }, [focusTarget, step]);
-
-  /** Sets the draft, and re-checks any field already showing an error so it clears as soon as it's fixed. */
-  const update = useCallback(
-    (next: Draft) => {
-      setDraft(next);
-      setErrors((current) => {
-        const refreshed: FormErrors = {};
-        for (const field of Object.keys(current) as FieldName[]) {
-          const error = validateField(field, next, context);
-          if (error) refreshed[field] = error;
-        }
-        return refreshed;
-      });
-    },
-    [context],
-  );
+  }, [focus, step]);
 
   const goTo = useCallback(
     (target: StepId) => {
       if (target === step) return;
       window.history.pushState(null, "", stepHref(draft.mission, target));
     },
-    [draft, step],
+    [draft.mission, step],
   );
 
-  const chooseSlot = useCallback(
-    (slot: Slot, id: string) => update({ ...draft, mission: withChoice(draft.mission, slot, id) }),
-    [draft, update],
-  );
-
-  const chooseDeparture = useCallback(
-    (id: string) => {
-      const departure = findDeparture(manifest.departures, id);
-      // Choosing a date keeps the mission's season true to it.
-      const season = departure ? seasonOfLaunch(departure.launchDate)?.id : undefined;
-      update({
-        ...draft,
-        departureId: id,
-        mission: season ? withChoice(draft.mission, "season", season) : draft.mission,
-      });
-    },
-    [draft, manifest.departures, update],
-  );
-
+  const chooseSlot = useCallback((slot: Slot, id: string) => dispatch({ type: "chooseSlot", slot, id, live }), [live]);
+  const chooseDeparture = useCallback((id: string) => dispatch({ type: "chooseDeparture", id, live }), [live]);
   const setGuest = useCallback(
-    <K extends GuestField>(field: K, value: GuestDetails[K]) =>
-      update({ ...draft, guest: { ...draft.guest, [field]: value } }),
-    [draft, update],
+    <K extends GuestField>(field: K, value: GuestDetails[K]) => dispatch({ type: "setGuest", field, value, live }),
+    [live],
   );
-
   /** On blur: a field the visitor has typed into (or that already shows an error) is checked. */
-  const blur = useCallback(
-    (field: FieldName) => {
-      const value = field in draft.guest ? draft.guest[field as GuestField] : "";
-      if (isEmpty(value) && !errors[field]) return;
-      const error = validateField(field, draft, context);
-      setErrors((current) => {
-        const rest = { ...current };
-        delete rest[field];
-        return error ? { ...rest, [field]: error } : rest;
-      });
-    },
-    [draft, errors, context],
-  );
-
+  const blur = useCallback((field: FieldName) => dispatch({ type: "blur", field, live }), [live]);
   /** Shows errors and focuses the first. */
-  const reveal = useCallback((found: FormErrors) => {
-    setErrors((current) => ({ ...current, ...found }));
-    const field = firstErrorField(found);
-    if (field) setFocusTarget({ field });
-  }, []);
+  const reveal = useCallback((found: FormErrors) => dispatch({ type: "reveal", errors: found }), []);
+  /** A flight the API turned down: marked on step 1 and deselected. */
+  const markUnavailable = useCallback(
+    (id: string, reason: string) => dispatch({ type: "markUnavailable", id, reason }),
+    [],
+  );
+  const setAttempt = useCallback((next: Attempt | null) => dispatch({ type: "setAttempt", attempt: next }), []);
 
   /** Validates the step; moves on if it's complete, otherwise shows its errors. */
   const next = useCallback(() => {
@@ -179,13 +116,6 @@ export function useReservation(manifest: Manifest) {
     }
     goTo(stepAt(stepIndex(step) + 1).id);
   }, [step, draft, context, reveal, goTo]);
-
-  /** A flight the API turned down: marked on step 1 and deselected. */
-  const markUnavailable = useCallback((id: string, reason: string) => {
-    setUnavailable((current) => ({ ...current, [id]: reason }));
-    // Functional: this runs after an await, when the draft in scope may be stale.
-    setDraft((current) => (current.departureId === id ? { ...current, departureId: null } : current));
-  }, []);
 
   return {
     draft,
