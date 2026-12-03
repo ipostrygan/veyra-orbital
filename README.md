@@ -58,10 +58,13 @@ src/
   contracts/           Zod schemas + error shape, imported by both server and browser
   server/              Server-only: env, Supabase client, HTTP helpers, rate limit, queries
   proxy.ts             CORS for /api
-  features/            One folder per chapter of the page
+  domain/              The booking model every feature shares: the mission (tier, suite, party, season,
+                       experience) and its price, the live manifest hook, the tier stories
+  assets/photos/       NASA photographs (journey, cabins, views, experiences), imported by any feature that shows them
+  features/            One folder per chapter of the page. A feature imports from domain/, components/,
+                       hooks/ and lib/, never from another feature (the intro's shared phase store aside)
     header/            Nav, live UTC clock, T-minus counter
     hero/              Pinned hero chapter: masked headline, scroll-driven Earth
-      scene/           Lazy R3F scene: Earth + atmosphere shaders, starfield, orbit, camera framing, textures
     journey/           Pinned LAUNCH → ORBIT → STATION → RETURN scene: photographs, HUD, one scrubbed timeline
       scene/           Lazy R3F scene: morphing sphere shader, rings of text on a CanvasTexture, camera fit
     station/           The station chapter, composed of:
@@ -73,7 +76,10 @@ src/
     footer/
   components/
     ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord, Sheet (native modal dialog)
-    three/             ReadySignal, shared by both 3D scenes
+    three/             ReadySignal, shared by the 3D scenes
+      earth/           Earth, atmosphere and point shaders, textures, quality tiers
+      planet/          Lazy R3F planet scene shared by the hero and the held-seat page: Earth, starfield,
+                       orbit with the station, camera framing on the limb (LIMB_TOP)
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
     ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
   hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion, useRetained, useHydrated
