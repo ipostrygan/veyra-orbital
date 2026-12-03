@@ -4,7 +4,7 @@ import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label, LiveDot } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { type Season, seasons } from "@/domain/mission";
+import { type Season, seasonOfLaunch } from "@/domain/mission";
 import type { ManifestStatus } from "@/domain/useManifest";
 import { FieldMessages } from "../Field";
 import { fieldId } from "../form";
@@ -39,12 +39,8 @@ type Group = { readonly id: string; readonly label: string; readonly departures:
 function groupBySeason(departures: readonly Departure[], planned: Season): Group[] {
   const groups = new Map<string, { label: string; departures: Departure[] }>();
   for (const departure of departures) {
-    const launch = Date.parse(departure.launchDate);
-    const season = seasons.find(
-      (candidate) =>
-        launch >= Date.parse(`${candidate.from}T00:00:00Z`) && launch < Date.parse(`${candidate.to}T00:00:00Z`),
-    );
-    const year = new Date(launch).getUTCFullYear();
+    const season = seasonOfLaunch(departure.launchDate);
+    const year = new Date(departure.launchDate).getUTCFullYear();
     const id = season?.id ?? `other-${year}`;
     const group = groups.get(id) ?? { label: season?.window ?? `Other dates · ${year}`, departures: [] };
     group.departures.push(departure);

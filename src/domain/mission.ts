@@ -220,17 +220,21 @@ export const formatSupplement = (amount: number): string => (amount === 0 ? "Inc
 /* Departures                                                          */
 /* ------------------------------------------------------------------ */
 
-/** The season's departures, earliest first. */
-export function departuresIn(season: Season, departures: readonly Departure[]): Departure[] {
-  const from = Date.parse(`${season.from}T00:00:00Z`);
-  const to = Date.parse(`${season.to}T00:00:00Z`);
-  return departures
-    .filter((departure) => {
-      const launch = Date.parse(departure.launchDate);
-      return launch >= from && launch < to;
-    })
-    .sort((a, b) => Date.parse(a.launchDate) - Date.parse(b.launchDate));
+/** Whether a launch time falls in the season's window: from its first day, up to (not including) `to`, in UTC. */
+export function inSeason(season: Season, launchDate: string): boolean {
+  const launch = Date.parse(launchDate);
+  return launch >= Date.parse(`${season.from}T00:00:00Z`) && launch < Date.parse(`${season.to}T00:00:00Z`);
 }
+
+/** The launch window a flight falls in, if any. */
+export const seasonOfLaunch = (launchDate: string): Season | undefined =>
+  seasons.find((season) => inSeason(season, launchDate));
+
+/** The season's departures, earliest first. */
+export const departuresIn = (season: Season, departures: readonly Departure[]): Departure[] =>
+  departures
+    .filter((departure) => inSeason(season, departure.launchDate))
+    .sort((a, b) => Date.parse(a.launchDate) - Date.parse(b.launchDate));
 
 /** Whether a departure can still take the whole party. */
 export const canBoard = (departure: Departure, guests: number): boolean =>

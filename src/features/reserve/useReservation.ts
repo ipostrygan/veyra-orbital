@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBoard, departuresIn, missionQuery, partyOf, seasonOf, seasons, type Slot, withChoice } from "@/domain/mission";
+import { canBoard, departuresIn, missionQuery, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
 import type { Manifest } from "@/domain/useManifest";
 import {
   type Draft,
@@ -24,14 +24,6 @@ import { parseStep, STEP_PARAM, type StepId, stepAt, stepIndex } from "./steps";
 /** `?tier=…&suite=…&party=…&season=…&experience=…&step=…` */
 const queryFor = (draft: Draft, step: StepId): string =>
   `?${missionQuery(draft.mission)}&${STEP_PARAM}=${step}`;
-
-/** The launch window a flight falls in, so choosing a date keeps the mission's season true. */
-const seasonOfLaunch = (launchDate: string): string | undefined => {
-  const launch = Date.parse(launchDate);
-  return seasons.find(
-    (season) => launch >= Date.parse(`${season.from}T00:00:00Z`) && launch < Date.parse(`${season.to}T00:00:00Z`),
-  )?.id;
-};
 
 const isEmpty = (value: string | boolean): boolean => (typeof value === "string" ? value.trim() === "" : !value);
 
@@ -142,7 +134,8 @@ export function useReservation(manifest: Manifest) {
   const chooseDeparture = useCallback(
     (id: string) => {
       const departure = manifest.departures?.find((candidate) => candidate.id === id);
-      const season = departure ? seasonOfLaunch(departure.launchDate) : undefined;
+      // Choosing a date keeps the mission's season true to it.
+      const season = departure ? seasonOfLaunch(departure.launchDate)?.id : undefined;
       update({
         ...draft,
         departureId: id,
