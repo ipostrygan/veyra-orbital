@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { canBoard, departuresIn, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
+import { canBoard, departuresIn, findDeparture, partyOf, seasonOf, seasonOfLaunch, type Slot, withChoice } from "@/domain/mission";
 import type { Manifest } from "@/domain/useManifest";
 import {
   type Draft,
@@ -129,7 +129,7 @@ export function useReservation(manifest: Manifest) {
 
   const chooseDeparture = useCallback(
     (id: string) => {
-      const departure = manifest.departures?.find((candidate) => candidate.id === id);
+      const departure = findDeparture(manifest.departures, id);
       // Choosing a date keeps the mission's season true to it.
       const season = departure ? seasonOfLaunch(departure.launchDate)?.id : undefined;
       update({

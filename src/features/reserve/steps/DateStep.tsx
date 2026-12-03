@@ -4,7 +4,7 @@ import type { Departure } from "@/contracts";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label, LiveDot } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { type Season, seasonOfLaunch } from "@/domain/mission";
+import { canBoard, findDeparture, type Season, seasonOfLaunch } from "@/domain/mission";
 import type { ManifestStatus } from "@/domain/useManifest";
 import { FieldMessages } from "../Field";
 import { fieldId } from "../form";
@@ -76,11 +76,11 @@ export function DateStep({
   notice,
 }: DateStepProps) {
   const groups = departures ? groupBySeason(departures, season) : [];
-  const bookable = (departure: Departure) =>
-    departure.status === "open" && departure.seatsRemaining > 0 && !unavailable[departure.id];
+  // A row can be chosen while it has any seat at all; whether it fits the party is checked on Continue.
+  const bookable = (departure: Departure) => canBoard(departure) && !unavailable[departure.id];
   // The control that takes focus for an error: the chosen row, or the first that can be chosen.
-  const focusId = departures?.find((departure) => departure.id === value && bookable(departure))?.id ??
-    departures?.find(bookable)?.id;
+  const chosen = findDeparture(departures, value);
+  const focusId = (chosen && bookable(chosen) ? chosen : departures?.find(bookable))?.id;
 
   return (
     <div className="flex flex-col gap-8">

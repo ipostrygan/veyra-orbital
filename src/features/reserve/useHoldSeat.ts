@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Reservation } from "@/contracts";
+import { findDeparture } from "@/domain/mission";
 import { createReservation } from "@/lib/api";
 import type { Manifest } from "@/domain/useManifest";
 import { earliestStep, fromServerFields, toReservationInput, validateStep } from "./form";
@@ -83,7 +84,7 @@ export function useHoldSeat(form: ReservationForm, manifest: Manifest) {
       case "DEPARTURE_CLOSED":
       case "INSUFFICIENT_SEATS": {
         setAttempt(null);
-        const flight = manifest.departures?.find((departure) => departure.id === input.departureId);
+        const flight = findDeparture(manifest.departures, input.departureId);
         if (code === "INSUFFICIENT_SEATS") reveal({ departureId: message });
         else markUnavailable(input.departureId, code === "SOLD_OUT" ? "Sold out while you were booking." : message);
         const name = flight?.code ?? "Your flight";

@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { CtaButton } from "@/components/ui/CtaLink";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/cn";
-import { type PartyId, partyOf, quoteMission, seasonOf } from "@/domain/mission";
+import { findDeparture, type PartyId, partyOf, quoteMission, seasonOf } from "@/domain/mission";
 import { useManifest } from "@/domain/useManifest";
 import { useHydrated } from "@/hooks/useHydrated";
 import { ReserveSkeleton } from "./ReserveSkeleton";
@@ -54,7 +54,7 @@ function Flow() {
   const current = steps[stepIndex(step)] ?? steps[0];
   const following = stepAt(stepIndex(step) + 1);
   const quote = quoteMission(draft.mission, manifest.rates);
-  const departure = manifest.departures?.find((candidate) => candidate.id === draft.departureId) ?? null;
+  const departure = findDeparture(manifest.departures, draft.departureId) ?? null;
   const departuresLoading = manifest.departures === null && manifest.status !== "failed";
 
   const submit = (event: FormEvent<HTMLFormElement>) => {

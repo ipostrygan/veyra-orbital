@@ -236,8 +236,14 @@ export const departuresIn = (season: Season, departures: readonly Departure[]): 
     .filter((departure) => inSeason(season, departure.launchDate))
     .sort((a, b) => Date.parse(a.launchDate) - Date.parse(b.launchDate));
 
-/** Whether a departure can still take the whole party. */
-export const canBoard = (departure: Departure, guests: number): boolean =>
+/** The listed departure with this id, if there is one. */
+export const findDeparture = (
+  departures: readonly Departure[] | null,
+  id: string | null,
+): Departure | undefined => (id === null ? undefined : departures?.find((departure) => departure.id === id));
+
+/** Whether a departure can still take the whole party; with no party given, anyone at all. */
+export const canBoard = (departure: Departure, guests = 1): boolean =>
   departure.status === "open" && departure.seatsRemaining >= guests;
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
