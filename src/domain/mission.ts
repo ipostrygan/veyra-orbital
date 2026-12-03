@@ -95,7 +95,14 @@ const missionSchema = z.object({
   experience: z.enum(ids(experiences)).catch(defaultMission.experience),
 });
 
-type SearchParamsLike = { get(name: string): string | null };
+/** What a mission is read from: `URLSearchParams`, or Next's read-only version from `useSearchParams`. */
+export type SearchParamsLike = { get(name: string): string | null; has(name: string): boolean };
+
+/** The query keys a mission is written to: one per slot. */
+export const missionSlots: readonly Slot[] = missionSchema.keyof().options;
+
+/** Whether a URL names any part of a mission (a link from the planner or a mission card). */
+export const namesMission = (params: SearchParamsLike): boolean => missionSlots.some((slot) => params.has(slot));
 
 /**
  * Reads a mission from /reserve?tier=…&suite=…&party=…&season=…&experience=…

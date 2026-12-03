@@ -25,7 +25,8 @@ export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: ApiErrorDetail };
 
-const unavailable: ApiErrorDetail = {
+/** The error for any answer we can't use: no connection, or a body that breaks the contract. */
+export const unavailable: ApiErrorDetail = {
   code: "UNAVAILABLE",
   message: "We couldn't reach the manifest. Check your connection and try again.",
 };

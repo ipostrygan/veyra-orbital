@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { missionQuery, parseMission } from "@/domain/mission";
+import { missionQuery, namesMission, parseMission, type SearchParamsLike } from "@/domain/mission";
 import { guessCountry } from "./countries";
 import { type Draft, emptyGuest, type GuestDetails } from "./form";
 
@@ -40,9 +40,6 @@ const storedSchema = z.object({
 
 type Stored = z.infer<typeof storedSchema>;
 
-const MISSION_KEYS = ["tier", "suite", "party", "season", "experience"] as const;
-
-type SearchParamsLike = { get(name: string): string | null; has(name: string): boolean };
 
 function read(): Stored | null {
   try {
@@ -63,8 +60,7 @@ function read(): Stored | null {
  */
 export function loadDraft(params: SearchParamsLike): { readonly draft: Draft; readonly attempt: Attempt | null } {
   const stored = read();
-  const fromUrl = MISSION_KEYS.some((key) => params.has(key));
-  const mission = fromUrl || !stored ? parseMission(params) : parseMission(new URLSearchParams(stored.mission));
+  const mission = namesMission(params) || !stored ? parseMission(params) : parseMission(new URLSearchParams(stored.mission));
   const guest = stored?.guest ?? emptyGuest;
   return {
     draft: {

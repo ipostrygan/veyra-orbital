@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { Reservation } from "@/contracts";
 import { findDeparture } from "@/domain/mission";
-import { createReservation } from "@/lib/api";
+import { createReservation, unavailable } from "@/lib/api";
 import type { Manifest } from "@/domain/useManifest";
 import { earliestStep, fromServerFields, toReservationInput, validateStep } from "./form";
 import type { ReservationForm } from "./useReservation";
@@ -44,7 +44,7 @@ export function useHoldSeat(form: ReservationForm, manifest: Manifest) {
     const input = toReservationInput(draft, manifest.ids);
     if (!input) {
       manifest.reload();
-      setStatus({ kind: "failed", message: "We couldn't reach the manifest. Check your connection and try again." });
+      setStatus({ kind: "failed", message: unavailable.message });
       return;
     }
 
