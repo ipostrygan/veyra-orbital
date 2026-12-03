@@ -38,7 +38,7 @@ Every response is JSON. Success is `{ data }`. Every error is `{ error: { code, 
 | `GET` | `/api/tiers` | Cached for hours |
 | `GET` | `/api/cabins` | Cached for hours |
 | `GET` | `/api/departures` | Upcoming flights with live `seatsRemaining`, never cached |
-| `POST` | `/api/reservations` | Needs an `Idempotency-Key` header. `201`, `409` sold out / not enough seats / closed, `422` with `fields`, `429` |
+| `POST` | `/api/reservations` | Needs an `Idempotency-Key` header, and `medicalDeclaration` and `acceptTerms` set to `true` in the body. `201`, `409` sold out / not enough seats / closed, `422` with `fields`, `429` |
 | `GET` | `/api/reservations/:reference` | Public view: no phone, date of birth or full email |
 
 How it holds up:
@@ -68,14 +68,15 @@ src/
       cabins/          Pinned "Nowhere to go but up" stage: cards grow between CSS slot boxes; figures from GET /api/cabins
       views/           Pinned day → night passes, places pinned to points on cover-framed photographs
       experiences/     Cards floating in CSS 3D on a spring simulation; a snap row on phones
-    booking/           Reservation chapter
+    reserve/           /reserve: Date → Cabin → Guests → Confirm. Form model on the API's own field schemas, draft in
+                       sessionStorage, step in the URL, idempotent submit, success with the hero's planet and an .ics
     footer/
   components/
     ui/                Primitives: CtaLink, Label, Rule, MaskText, RevealWords, SplitWords, BackgroundWord, Sheet (native modal dialog)
     three/             ReadySignal, shared by both 3D scenes
     SmoothScroll.tsx   Lenis, synced to the GSAP ticker
     ErrorBoundary.tsx  Keeps a failed enhancement (WebGL) from taking the page down
-  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion, useRetained
+  hooks/               useMaskReveal, useWordReveal, useScrollChapter, useInView, useNearView, useNow, usePrefersReducedMotion, useRetained, useHydrated
   lib/                 Typed API client, GSAP setup, fonts, site constants, time formatting
 ```
 
