@@ -1,5 +1,4 @@
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { Booking } from "@/features/booking/Booking";
 import { SiteFooter } from "@/features/footer/SiteFooter";
 import { SiteHeader } from "@/features/header/SiteHeader";
 import { Faq } from "@/features/faq/Faq";
@@ -23,7 +22,6 @@ export default function Home() {
         <Tiers />
         <Planner />
         <Faq />
-        <Booking />
       </main>
       <SiteFooter />
     </>

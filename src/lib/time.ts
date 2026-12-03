@@ -9,6 +9,11 @@ export function formatUtcTime(date: Date): string {
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
 }
 
+/** "19:45:07" in UTC. */
+export function formatUtcClock(date: Date): string {
+  return `${formatUtcTime(date)}:${pad(date.getUTCSeconds())}`;
+}
+
 /** Whole days left from `from` until `to`, never negative. */
 export function daysUntil(from: Date, to: Date): number {
   return Math.max(0, Math.floor((to.getTime() - from.getTime()) / MS_PER_DAY));

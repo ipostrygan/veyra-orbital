@@ -19,7 +19,7 @@ export function Label({ tone = "subtle", className, ...props }: LabelProps) {
 
 /** Chapter index like "001 / ’31". */
 export function IndexLabel({ index, className }: { readonly index: number; readonly className?: string }) {
-  return <Label className={cn("tabular-nums", className)}>{formatIndex(index)}</Label>;
+  return <Label className={cn("whitespace-nowrap tabular-nums", className)}>{formatIndex(index)}</Label>;
 }
 
 /** Live-state marker: a small pulsing accent dot. */
