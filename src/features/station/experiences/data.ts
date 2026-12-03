@@ -1,11 +1,11 @@
 import type { StaticImageData } from "next/image";
 // NASA photographs (public domain), cropped and baked to greyscale.
-import diningPhoto from "./photos/dining.jpg";
-import observationPhoto from "./photos/observation.jpg";
-import spacewalkPhoto from "./photos/spacewalk.jpg";
-import stargazingPhoto from "./photos/stargazing.jpg";
-import sunrisePhoto from "./photos/sunrise.jpg";
-import yogaPhoto from "./photos/yoga.jpg";
+import diningPhoto from "@/assets/photos/experiences/dining.jpg";
+import observationPhoto from "@/assets/photos/experiences/observation.jpg";
+import spacewalkPhoto from "@/assets/photos/experiences/spacewalk.jpg";
+import stargazingPhoto from "@/assets/photos/experiences/stargazing.jpg";
+import sunrisePhoto from "@/assets/photos/experiences/sunrise.jpg";
+import yogaPhoto from "@/assets/photos/experiences/yoga.jpg";
 
 /** A card's resting place in the field: x and y in fractions of the field from its centre, z in px. */
 export type Orbit = { readonly x: number; readonly y: number; readonly z: number };

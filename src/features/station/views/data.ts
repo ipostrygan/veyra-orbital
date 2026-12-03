@@ -1,7 +1,7 @@
 import type { StaticImageData } from "next/image";
 // NASA photographs (public domain), colour pulled back to 42%.
-import dayPhoto from "./photos/day.jpg";
-import nightPhoto from "./photos/night.jpg";
+import dayPhoto from "@/assets/photos/views/day.jpg";
+import nightPhoto from "@/assets/photos/views/night.jpg";
 
 /** A place pinned to a point on the photograph, in fractions of its width and height. */
 export type ViewTag = {

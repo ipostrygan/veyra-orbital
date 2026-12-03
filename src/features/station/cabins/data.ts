@@ -1,9 +1,9 @@
 import type { StaticImageData } from "next/image";
 import type { CabinType, CabinView } from "@/contracts";
 // NASA photographs of the ISS Cupola (public domain), baked to greyscale.
-import cupolaPhoto from "./photos/cupola.jpg";
-import dawnlinePhoto from "./photos/dawnline.jpg";
-import horizonPhoto from "./photos/horizon.jpg";
+import cupolaPhoto from "@/assets/photos/cabins/cupola.jpg";
+import dawnlinePhoto from "@/assets/photos/cabins/dawnline.jpg";
+import horizonPhoto from "@/assets/photos/cabins/horizon.jpg";
 
 /** What the page shows about a cabin; the API owns its name and figures. */
 export type CabinSpecs = Pick<CabinType, "slug" | "name" | "sizeM2" | "view" | "maxGuests" | "priceModifierUsd">;

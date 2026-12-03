@@ -1,12 +1,12 @@
 import type { StaticImageData } from "next/image";
 import type { SuiteId, TierId } from "@/domain/mission";
 // NASA photographs (public domain), already graded for the landing page.
-import orbitPhoto from "@/features/journey/photos/orbit.jpg";
-import cupolaPhoto from "@/features/station/cabins/photos/cupola.jpg";
-import horizonPhoto from "@/features/station/cabins/photos/horizon.jpg";
-import observationPhoto from "@/features/station/experiences/photos/observation.jpg";
-import spacewalkPhoto from "@/features/station/experiences/photos/spacewalk.jpg";
-import stargazingPhoto from "@/features/station/experiences/photos/stargazing.jpg";
+import orbitPhoto from "@/assets/photos/journey/orbit.jpg";
+import cupolaPhoto from "@/assets/photos/cabins/cupola.jpg";
+import horizonPhoto from "@/assets/photos/cabins/horizon.jpg";
+import observationPhoto from "@/assets/photos/experiences/observation.jpg";
+import spacewalkPhoto from "@/assets/photos/experiences/spacewalk.jpg";
+import stargazingPhoto from "@/assets/photos/experiences/stargazing.jpg";
 
 /** The pictures and the words the cabin step adds to the mission model. */
 

@@ -1,10 +1,10 @@
 import type { StaticImageData } from "next/image";
 // Imported, not served from /public, so next/image can size and hash them.
 // NASA photographs (public domain), baked to greyscale.
-import launchPhoto from "./photos/launch.jpg";
-import orbitPhoto from "./photos/orbit.jpg";
-import returnPhoto from "./photos/return.jpg";
-import stationPhoto from "./photos/station.jpg";
+import launchPhoto from "@/assets/photos/journey/launch.jpg";
+import orbitPhoto from "@/assets/photos/journey/orbit.jpg";
+import returnPhoto from "@/assets/photos/journey/return.jpg";
+import stationPhoto from "@/assets/photos/journey/station.jpg";
 
 export type ChapterId = "launch" | "orbit" | "station" | "return";
 
