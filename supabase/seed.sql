@@ -2,27 +2,6 @@
 -- Idempotent: safe to run again on a database that already holds this data.
 -- The 2031 season has six flights of four seats: the 24 seats the site promises.
 
-insert into public.tiers (slug, name, nights, price_from_usd, features, sort_order) values
-  ('orbit', 'Orbit', 7, 4800000, array[
-    'Seven nights aboard the station',
-    'Private cabin with Earth-facing window',
-    'Twelve weeks of flight preparation',
-    'Chef-prepared tasting menu in orbit'
-  ], 1),
-  ('apogee', 'Apogee', 7, 7200000, array[
-    'Everything in Orbit',
-    'Priority cupola hours at sunrise and sunset',
-    'Guided spacewalk-suit fitting and pressurised lock tour',
-    'Personal flight surgeon from training to recovery'
-  ], 2),
-  ('sovereign', 'Sovereign', 7, null, array[
-    'The whole station, for your party alone',
-    'Mission profile and launch window set around you',
-    'Dedicated crew of four',
-    'Price on request'
-  ], 3)
-on conflict (slug) do nothing;
-
 insert into public.cabin_types (slug, name, size_m2, view, max_guests, price_modifier_usd, sort_order) values
   ('meridian-berth',   'Meridian Berth',    9.5, 'nadir',     1,       0, 1),
   ('zenith-room',      'Zenith Room',      11.0, 'zenith',    2,  250000, 2),
@@ -30,6 +9,32 @@ insert into public.cabin_types (slug, name, size_m2, view, max_guests, price_mod
   ('nadir-studio',     'Nadir Studio',     14.0, 'nadir',     2,  650000, 4),
   ('horizon-suite',    'Horizon Suite',    18.0, 'horizon',   2, 1100000, 5),
   ('cupola-residence', 'Cupola Residence', 24.0, 'panoramic', 4, 2400000, 6)
+on conflict (slug) do nothing;
+
+-- After the cabins: a tier may include one, which waives its supplement.
+insert into public.tiers (slug, name, nights, price_from_usd, features, included_cabin_id, sort_order)
+select v.slug, v.name, v.nights, v.price_from_usd, v.features, c.id, v.sort_order
+from (values
+  ('orbit',  'Orbit',  7,  2400000, null,            array[
+    'Seven nights aboard the station',
+    'Private cabin with an Earth-facing window',
+    'Twelve weeks of flight preparation',
+    'Chef-prepared tasting menu in orbit'
+  ], 1),
+  ('apogee', 'Apogee', 7,  4900000, 'horizon-suite', array[
+    'Seven nights aboard the station',
+    'Private window suite',
+    'One guided spacewalk',
+    'Personal flight surgeon, training to recovery'
+  ], 2),
+  ('zenith', 'Zenith', 10, null,    'zenith-room',   array[
+    'Ten nights aboard the station',
+    'The entire top deck, for your party alone',
+    'Launch window set around you',
+    'Dedicated crew of four'
+  ], 3)
+) as v(slug, name, nights, price_from_usd, cabin_slug, features, sort_order)
+left join public.cabin_types c on c.slug = v.cabin_slug
 on conflict (slug) do nothing;
 
 insert into public.departures (code, launch_date, return_date, launch_site, total_seats, status) values
@@ -58,11 +63,13 @@ select
   s.full_name, s.email, s.phone, s.date_of_birth::date, s.nationality, s.requests,
   s.status::public.reservation_status,
   case when t.price_from_usd is null then null
-       else t.price_from_usd * s.guests + c.price_modifier_usd end
+       else t.price_from_usd * s.guests
+            + case when t.included_cabin_id = c.id then 0 else c.price_modifier_usd end
+  end
 from (values
   ('VO-31-A7K2', 'VX-01', 'horizon-suite',    'apogee',    2, 'Ines Calloway',   'ines@example.com',    '+442079460958', '1978-04-12', 'GB', 'Window side, please.', 'confirmed'),
   ('VO-31-M3QD', 'VX-01', 'zenith-room',      'orbit',     2, 'Tomas Ekdahl',    'tomas@example.com',   '+46701234567',  '1984-09-30', 'SE', null,                   'confirmed'),
-  ('VO-31-R8VW', 'VX-02', 'cupola-residence', 'sovereign', 4, 'Amara Okonkwo',   'amara@example.com',   '+2348031234567','1971-01-05', 'NG', 'Vegetarian menu for two guests.', 'confirmed'),
+  ('VO-31-R8VW', 'VX-02', 'cupola-residence', 'zenith',    4, 'Amara Okonkwo',   'amara@example.com',   '+2348031234567','1971-01-05', 'NG', 'Vegetarian menu for two guests.', 'confirmed'),
   ('VO-31-H2NB', 'VX-03', 'nadir-studio',     'apogee',    1, 'Julien Marchetti','julien@example.com',  '+33612345678',  '1990-06-21', 'FR', null,                   'pending'),
   ('VO-32-C9TX', 'VX-08', 'dawnline-cabin',   'orbit',     2, 'Hana Fujisawa',   'hana@example.com',    '+819012345678', '1982-11-02', 'JP', 'Celebrating an anniversary.', 'pending')
 ) as s(reference, departure_code, cabin_slug, tier_slug, guests, full_name, email, phone,
